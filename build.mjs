@@ -6,7 +6,7 @@ const base='const course='+JSON.stringify(course).replaceAll('<','\\u003c')+', u
 const data=base+'\nconst formulas='+read('formulas.json').replaceAll('<','\\u003c')+';\n';
 const sheet=fs.readFileSync('assets/selected-a4.pdf').toString('base64');
 let page=inject(read('template.html'),'CSS',read('style.css'));
-page=inject(page,'APP',data+read('theory-ui.js')+'\n'+read('app.js'));
+page=inject(page,'APP',data+read('calculator.js')+'\n'+read('worksheet.js')+'\n'+read('theory-ui.js')+'\n'+read('app.js'));
 new Function(page.split('<script>')[1].split('</script>')[0]);
 fs.mkdirSync('dist/server',{recursive:true});
 fs.writeFileSync('dist/server/index.js',base+'\nconst page='+JSON.stringify(page.replace('__SHEET_URL__','/selected-a4.pdf'))+';\nconst sheet='+JSON.stringify(sheet)+';\n'+read('server.js'));

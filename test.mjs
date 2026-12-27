@@ -19,6 +19,7 @@ const html=fs.readFileSync('index.html','utf8');
 assert(html.includes("scope='public'"));
 assert(!html.includes('__SCOPE__'));
 assert(!html.includes('<script src='));
+await (await import('./worksheet.test.mjs')).testGrid(course);
 const catalog=JSON.parse(fs.readFileSync('formulas.json','utf8'));
 assert.equal(catalog.filter(x=>x.chosen).length,97);assert.equal(course.length,25);
 assert.equal(new Set(course.map(t=>t.id)).size,25);

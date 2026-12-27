@@ -225,7 +225,9 @@ function learn(){
  <section class="box" id="exercise"><div class="between"><div class="headgroup"><h2>Задача</h2><span class="tag">Вариант ${v+1} из 3</span></div>
  <button data-act="variant" class="plain" title="Переключить вариант, сохранив черновик">${ic('shuffle')}Другие числа</button></div>
  <p class="intro">${esc(a.intro)}</p><div class="facts" style="--cols:${cols}">${a.data.map(([label,value])=>`<div class="fact"><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('')}</div>
- <p class="question">${esc(a.q)}</p><form id="answerForm" novalidate><div class="answers ${single?'single':''}"><div class="inputs">
+ <p class="question">${esc(a.q)}</p>
+ ${gridPanel(d)}
+ <form id="answerForm" novalidate><div class="answers ${single?'single':''}"><div class="inputs">
  ${a.fields.map((f,i)=>`<label class="input">${single?'':esc(f.name)}<span class="field"><input autocomplete="off" type="text" inputmode="${f.value<0?'text':'decimal'}" aria-label="${esc(f.name)}" maxlength="40" aria-describedby="field${i} notice" data-input="${i}" value="${esc(d.values[i])}" placeholder="${single?'Введи ответ':'Ответ'}"><span>${esc(f.unit)}</span></span><em id="field${i}" hidden></em></label>`).join('')}</div>
  <div class="actions"><button type="submit" class="primary">Проверить</button><button type="button" class="plain" data-act="hint" id="hintBtn" aria-controls="hint" aria-expanded="${hint}">${ic('bulb')}Подсказка</button></div></div>
  <div id="notice" role="alert"></div>${a.fields.some(f=>!Number.isInteger(f.value))||a.fields.some(f=>f.unit==='%')?`<p class="rounding">Округляй в конце до ${a.fields.some(f=>f.digits===3)?'трёх':'двух'} знаков.${a.fields.some(f=>f.unit==='%')?' Для 12% введи 12.':''}</p>`:''}</form>
@@ -237,7 +239,7 @@ function learn(){
  <textarea id="note" maxlength="1600" placeholder="Напиши свои расчёты или задай вопрос по этому шагу…" aria-label="Ход решения и вопрос">${esc(d.note)}</textarea>
  <div class="between"><span class="sm" id="noteState">При проверке текст попадёт в журнал.</span><button class="linebtn" data-act="note">Сохранить в журнал</button></div></details></section>
  <div class="meta"><span>По мотивам ВШЭ · ${['Отчётность','TVM','Инвестиции','CAPM и WACC'][t.u]} №${t.number}</span><button class="plain" data-act="show">${ic('help')}${solution?'Скрыть разбор':'Показать разбор'}</button></div>`;
- explain();respond();
+ mountGrid(d,a);explain();respond();
  $('#answerForm').onsubmit=e=>{e.preventDefault();check()};
 }
 function respond(){
