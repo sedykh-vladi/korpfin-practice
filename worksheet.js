@@ -5,14 +5,24 @@ function gridPanel(d){
 }
 function mountGrid(d,task,mini=false){
  const panel=$('#gridPanel'),body=$('#gridBody');
- const make=()=>gridSeed(mini?[]:task.data);
+ const make=()=>({...gridSeed(mini?[]:task.data),layout:2});
+ // Never move old cells under a saved formula. Keep a separate sheet for the old layout.
+ if(!mini&&d.grid&&!d.grid.layout){
+  d.previousGrid=d.grid;
+  d.grid={...make(),open:d.previousGrid.open};
+  save();
+ }
  let g=d.grid||make(),calc;
+ const previous=()=>!mini&&g===d.previousGrid;
  const format=x=>x.toLocaleString('ru-RU',{useGrouping:false,maximumFractionDigits:10});
  const cell=k=>document.getElementById('cell'+k);
  const current=()=>g.address;
  const item=()=>task.fields[g.field];
  const formula=()=>g.cells[current()]||'';
- const saveGrid=()=>{d.grid=g;g.open=panel.open;save()};
+ const saveGrid=()=>{
+  if(!previous())d.grid=g;
+  d.grid.open=panel.open;save();
+ };
  function row(r){
   return `<tr><th scope="row">${r}</th>${[...gridColumns].map(c=>{
    const k=c+r;
@@ -55,7 +65,11 @@ function mountGrid(d,task,mini=false){
   saveGrid();paint();
  }
  function build(){
-  body.innerHTML=`<div class="gridTop"><b id="gridRef"></b><span aria-hidden="true">ƒx</span>
+  const switcher=!mini&&d.previousGrid?`<div class="gridTools">
+   <span class="sm">${previous()?'Черновик по прежнему условию':'Таблица по текущему условию'}</span>
+   <button type="button" class="link" id="gridSwitch">${previous()?'К текущей таблице':'Открыть прежний черновик'}</button>
+   </div>`:'';
+  body.innerHTML=`${switcher}<div class="gridTop"><b id="gridRef"></b><span aria-hidden="true">ƒx</span>
    <input id="gridFx" maxlength="180" spellcheck="false" autocomplete="off" aria-label="Значение или формула" placeholder="${mini?'=100*15%':'=B1+B2'}">
    <output id="gridValue"></output></div>
    <div class="gridScroll"><table aria-label="Расчёты для задачи"><colgroup><col><col><col><col><col></colgroup>
@@ -70,7 +84,7 @@ function mountGrid(d,task,mini=false){
    <button type="button" class="plain" id="gridReset">Сбросить</button></div>
    <div role="status" id="gridStatus" class="sm"></div>
    <details class="gridHelp"><summary>Как считать в таблице ${ic('down')}</summary>
-   <p>${mini?'Введи числа в свободные ячейки.':'В столбце B уже есть числа из карточек. Дополнительные условия из текста внеси сам.'} Начни формулу со знака =. Например, <code>=B1+B2</code> или <code>=СУММ(B1:B3)</code>. При вводе после знака действия нажми на ячейку, чтобы вставить её адрес.</p>
+   <p>${mini?'Введи числа в свободные ячейки.':'Столбец B содержит числа из условия. Название показателя в столбце A видно целиком при выборе ячейки.'} Начни формулу со знака =. Например, <code>=B1+B2</code> или <code>=СУММ(B1:B3)</code>. При вводе после знака действия нажми на ячейку, чтобы вставить её адрес.</p>
    <p>Работают +, −, *, /, ^, скобки и проценты. Дроби можно писать с запятой или точкой. Аргументы разделяй точкой с запятой. Доступны СУММ, СРЗНАЧ, МИН, МАКС, КОРЕНЬ, ABS, СТЕПЕНЬ, ОКРУГЛ и ЧПС. В <code>=ЧПС(10%;B2:B4)-B1</code> потоки начинаются с первого года.</p>
    <p>Enter завершает ввод, Tab переходит вправо. Можно вставить диапазон из Excel. Выбери результат и нажми «В ответ». Для доли 0,15 включи «Доля × 100», для числа 15 отключи. При изменении вычислений перенеси ответ заново.</p>
    <p>Таблица сохраняется на этом устройстве для текущего варианта. В журнал попадут только ответы и то, что ты добавишь в запись.</p></details>`;
@@ -115,6 +129,14 @@ function mountGrid(d,task,mini=false){
    }
    note.closest('details').open=true;note.focus();
   };
+  if(switcher){
+   $('#gridSwitch').onclick=()=>{
+    g=previous()?d.grid:d.previousGrid;
+    build();
+    $('#gridSwitch').focus();
+   };
+   $('#gridReset').hidden=previous();
+  }
   $('#gridReset').onclick=()=>{
    if(!confirm('Сбросить таблицу этого варианта? Ответы и записи сохранятся.'))return;
    g=make();saveGrid();build();

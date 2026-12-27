@@ -156,7 +156,7 @@ function run(cases){
    openTasks();fits();
    ok(el('.task-drawer').getBoundingClientRect().right<=innerWidth+1,'список вышел за край');
    if(innerWidth>=1180)ok(el('.task-drawer').getBoundingClientRect().left>el('#exercise').getBoundingClientRect().right,'панель справа');
-   pick(t);fits();ok(el('h1').textContent===t.title&&vr()===0&&!$('[data-act="variant"]'),t.id+' заголовок');
+   pick(t);fits();checkFacts(variant());ok(el('h1').textContent===t.title&&vr()===0&&!$('[data-act="variant"]'),t.id+' заголовок');
    const a=variant(),submit=()=>click('#answerForm .primary');
    submit();ok(!events.length&&el('#notice').textContent,'пустой ответ');
    const numeric=a.fields.some(f=>!f.options);
@@ -175,7 +175,7 @@ function run(cases){
    const correct=[...draft().values];
    act('hint');submit();fits();
    ok(done(t)&&!done(now())&&totals().done===0&&el(step(t)+' .solved')&&$('.feedback:not(.fail)'),t.id+' проверка и прогресс');
-   act('show');ok(el('.solution').textContent.includes(a.solution[0]),t.id+' разбор');
+   act('show');ok(el('.solution').textContent.includes('Выбор данных.')&&el('.solution').textContent.includes(a.solution[0]),t.id+' разбор');
    act('theory');ok($('#explain .formula')&&el('#explain .num').textContent==='№'+t.refs[0],t.id+' формулы');fits();
    pick(ownerOf(t));ok(vr()===2&&el('#note').value==='основная','черновик основной');
    pick(t);ok(el('#note').value==='запись '+t.id&&JSON.stringify(draft().values)===JSON.stringify(correct),'черновик '+t.id);
@@ -192,6 +192,17 @@ function run(cases){
   const copy=JSON.stringify({format:journalFormat,events});events=[];
   ok(readJournal(copy).length===2,'импорт тестовых вопросов');
   clean();
+ }
+ function checkFacts(a){
+  const cards=all('#exercise .fact');
+  ok(cards.length===a.data.length&&cards.length>0,'все показатели');
+  cards.forEach((card,i)=>{
+   const [label,value]=a.data[i];
+   ok(card.className==='fact'&&card.attributes.length===1&&card.childElementCount===2,'одинаковое оформление');
+   ok(card.firstElementChild.textContent===label&&card.lastElementChild.textContent===String(value),'параметр '+label);
+   ok(card.scrollWidth<=card.clientWidth+1&&card.firstElementChild.scrollWidth<=card.firstElementChild.clientWidth+1,'параметр не помещается '+label);
+  });
+  ok(!el('#exercise').textContent.includes('Выбор данных.'),'объяснение до разбора');
  }
  function testMenu(t){
   const show=()=>{if(innerWidth<=940)act('menu')};
@@ -258,22 +269,31 @@ function run(cases){
    ok(el('#quickValue').value==='5','разминка из таблицы');fits();
    goto(course[0],0);await openSheet();fits();
    ok(el('#cellB1').value==='12','исходное значение');
-   fill('#cellC1','=-SUM(B1:B2)+B3');
+   ok(el('#cellB2').value==='8'&&el('#cellA2').value.includes('Банковские кредиты'),'все исходные данные в таблице');
+   fill('#cellC1','=-SUM(B1;B3)+B4');
    ok(el('#cellC1').value==='-13','формула ввода');
    fill('#cellB1','20');ok(el('#cellC1').value==='-21','пересчёт');
    fill('#cellB1','12');el('#cellC1').focus();click('#gridSend');
    ok(el('[data-input="0"]').value==='-13','ответ из таблицы');
-   click('#gridNote');ok(el('#note').value.includes('=-SUM(B1:B2)+B3'),'ход решения');
+   click('#gridNote');ok(el('#note').value.includes('=-SUM(B1;B3)+B4'),'ход решения');
    click('#answerForm .primary');ok(done(course[0]),'проверка вычислений');
    tab('form');act('back');ok(el('#cellC1').value==='-13','возврат из справочника');
    goto(course[0],1);await openSheet();ok(el('#cellC1').value==='','другой вариант');
    goto(course[0],0);ok(el('#cellC1').value==='-13','сохранение варианта');
    fill('#cellD1','=D1');ok(el('#gridSend').disabled&&el('#gridValue').textContent.includes('Цикл'),'циклическая ссылка');
+   goto(course[0],2);
+   draft().grid={...gridSeed([['Долги покупателей',-9],['Запасы',7],['Долги поставщикам',-6]]),open:true};
+   draft().grid.cells.C1='=-B1-B2+B3';
+   goto(course[0],2);await openSheet();fits();
+   ok(el('#cellC1').value===''&&el('#cellA4').value,'обновление условия');
+   fill('#cellC1','=3+2');click('#gridSwitch');fits();
+   ok(el('#cellC1').value==='-4'&&el('#cellB2').value==='7','исходная формула и её адреса');
+   click('#gridSwitch');ok(el('#cellC1').value==='5','два независимых черновика');
    goto(course[2],0);await openSheet();
    fill('#cellC1','=15%');el('#gridTarget').value='5';el('#gridTarget').dispatchEvent(new Event('change'));
    click('#gridSend');ok(el('[data-input="5"]').value==='15','перенос процентов');fits();
    click('#gridScale');click('#gridSend');ok(el('[data-input="5"]').value==='0,15','перенос без масштаба');
-   click('#gridMore');ok(el('#cellD17'),'новые строки');
+   const rows=all('#gridBody tbody tr').length;click('#gridMore');ok(el('#cellD'+(rows+4)),'новые строки');
  }
  async function openSheet(){
   if(!el('#gridPanel').open)click('#gridPanel > summary');
@@ -413,7 +433,7 @@ function run(cases){
      const fits=()=>ok(document.documentElement.scrollWidth<=innerWidth+1,'ширина '+document.documentElement.scrollWidth+' в '+view);
      fits();checkDiagram(t,fits);checkLesson(t,fits);apply('example',i,t);apply('details',i,t);apply('warm',i,t);fits();apply('reveal',i,t);fits();
      for(let v=0;v<3;v++){
-      goto(t,v);fits();
+      goto(t,v);fits();checkFacts(variant());
       variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',f.value.toFixed(f.digits).replace('.',',')));
       click('#answerForm .primary');ok($('#response .feedback:not(.fail)'),'проверка варианта '+v);fits();
       act('theory');ok(!el('#explain').hidden&&$('#explain .formula'),'формулы задачи');checkInterpretation(el('#explain .formula[open]'),interpretation.metrics[t.refs[0]]);fits();

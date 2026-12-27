@@ -25,15 +25,32 @@ export function testGrid(course){
  assert.equal(calc({B1:'12%'})('B1').value,0.12);
  assert.equal(calc({B1:'=10*5',C1:'=B1+2'})('C1').value,52);
  let count=0;
- for(const t of course)for(const v of t.variants){
+ for(const t of course.flatMap(x=>[x,...x.extras]))for(const v of t.variants){
+  assert.equal(v.solution.filter(s=>s.startsWith('Выбор данных.')).length,1,t.id);
+  assert(!/лишн|не использ|не нуж|исключены из расчёта|не понадоб|для отвлечения/i.test([v.intro,v.assumption,...v.data.flat()].join(' ')),t.id);
+  assert(v.data.length>=3&&v.data.every(row=>row.length===2),t.id);
+  assert.equal(new Set(v.data.map(row=>row[0])).size,v.data.length,t.id);
+  if(t.id==='C6')assert.deepEqual(v.data.filter(([k])=>k.startsWith('Акция')).map(([k])=>k.at(-1)),['1','2','3','4']);
+  if(!v.fields.some(f=>!f.options))continue;
   const g=api.gridSeed(v.data),c=api.gridCalculate(g.cells,g.rows);
   const values=Object.keys(g.cells).filter(k=>k.startsWith('B'));
-  assert.equal(values.length,v.data.length*(['F7','C3'].includes(t.id)?2:1)+(t.id==='F4'?2:0),t.id);
+  const source=v.data.flatMap(([label,value])=>{
+   const numbers=String(value).match(/[+−-]?[0-9]+(?:[.,][0-9]+)?%?/g);
+   assert(numbers,t.id+' '+label);
+   return numbers.map(n=>[label,Number(n.replace('−','-').replace(',','.').replace('%',''))/(n.endsWith('%')?100:1)]);
+  });
+  assert.equal(values.length,source.length,t.id);
+  source.forEach(([label,n],i)=>{
+   assert(g.cells['A'+(i+1)].startsWith(label),t.id+' '+label);
+   assert.equal(c('B'+(i+1)).value,n,t.id+' '+label);
+  });
   for(const k of values)assert(Number.isFinite(c(k).value),t.id+' '+k);
   count++;
  }
  const f=api.gridSeed(course[0].variants[0].data);
- assert.equal(evaluate('-(B1+B2-B3)',f.cells).value,-13);
+ assert.equal(f.cells.A2,'Банковские кредиты, млн ₽');
+ assert.equal(evaluate('-(B1+B3-B4)',f.cells).value,-13);
+ assert.equal(count,88);
  assert.equal(api.gridSeed().address,'A1');
  console.log('Worksheet formulas, invalid input, cycles and',count,'data sets passed');
 }
