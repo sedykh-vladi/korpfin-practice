@@ -78,14 +78,17 @@ function run(cases){
    case 'hint':tab('learn');fill(field,'7,9');act('hint');ok(!el('#hint').hidden);act('hint');ok(el('#hint').hidden&&el(field).value==='7,9');return 'Ответ сохранён';
    case 'details':{
     const card=all('.lf')[i%reading.refs.length];
-    for(const state of [true,false]){
-     card.querySelector('summary').click();
-     ok(!!card.querySelector('.legend').offsetWidth===state&&card.querySelector('.equation').offsetWidth);
-    }
+    const details=card.querySelector('details'),summary=details.querySelector('summary');
+    const before=details.offsetHeight;
+    ok(!details.open&&!!details.querySelector('.legend').textContent.trim(),'до нажатия');
+    summary.click();
+    ok(details.open&&details.offsetHeight>before&&card.querySelector('.equation').offsetWidth,'раскрытие обозначений');
+    summary.click();
+    ok(!details.open&&details.offsetHeight===before&&card.querySelector('.equation').offsetWidth,'сворачивание обозначений');
     return card.querySelector('.num').textContent;
    }
    case 'reveal':
-    tab('learn');ok(!$('.solution'));act('show');ok(all('.solution li').length===variant().solution.length);act('show');ok(!$('.solution'));return 'Разбор скрыт';
+    tab('learn');ok(!$('.solution'),'решение открыто заранее');act('show');ok(all('.solution li').length===variant().solution.length,'не все шаги');act('show');ok(!$('.solution'),'решение не закрылось');return 'Разбор скрыт';
    case 'focus':
     act('focus');ok(document.body.classList.contains('focused')&&!el('#side').offsetWidth&&el('.exitFocus').offsetWidth);
     type('Escape');ok(!document.body.classList.contains('focused')&&now()===t);return 'Esc → урок';
