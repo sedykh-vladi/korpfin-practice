@@ -190,7 +190,10 @@ function side(){
  $('#side').innerHTML=`<div class="prog"><div class="between"><h2>Программа</h2><span class="sm">${Math.round(100*stats.done/course.length)}%</span></div>
  <progress value="${stats.done}" max="${course.length}" aria-label="Решено основных задач"></progress><div class="sm">Решено ${stats.done} из ${course.length} задач</div></div>`+
  (pins.size?`<details class="pins"><summary>${ic('pin')}Закладки · ${pins.size}${ic('down')}</summary>${[...pins].map(id=>`<button data-act="topic" data-id="${id}">${esc(get(id).name)}</button>`).join('')}</details>`:'')+
- units.map((name,i)=>`<button class="chap ${expanded===i?'open':''}" data-act="unit" data-i="${i}" aria-expanded="${expanded===i}">${ic(['bank','clock','trend','pie'][i])}<span>${name}</span><span class="last">${ic(expanded===i?'up':'down')}</span></button>`+
+ units.map((name,i)=>`<div class="chapter ${expanded===i?'open':''}">
+ <button class="chap" data-act="unit" data-i="${i}" title="Открыть теорию первого урока">${ic(['bank','clock','trend','pie'][i])}<span>${esc(name)}</span></button>
+ <button class="chapter-toggle" data-act="toggleUnit" data-i="${i}" aria-label="Темы раздела «${esc(name)}»" aria-expanded="${expanded===i}">${ic(expanded===i?'up':'down')}</button>
+ </div>`+
  (expanded===i?' <div class="topics">'+list(i).map(t=>{
  const active=t===now()&&['reading','learn'].includes(view),ok=done(t),bad=stats.miss.some(e=>e.id===t.id||e.id===t.mini.id);
  return `<button data-act="topic" data-id="${t.id}" class="topic ${active?'sel':''}" ${active?'aria-current="step"':''}><span class="dot ${bad?'miss':ok?'done':''}">${bad?'!':ok?ic('check'):''}</span>${esc(t.name)}</button>`}).join('')+'</div>':'')).join('')+
@@ -456,7 +459,7 @@ document.addEventListener('click',async e=>{
   save();side();toast(pins.has(k)?'Тема в закладках':'Закладка удалена');break;
  }
  case 'go':if(get(id).mainId)goTheory(get(get(id).mainId),true);else goto(get(id),v);break;
- case 'topic':if(view==='learn')goto(get(id));else goTheory(get(id));break;
+ case 'topic':goTheory(get(id));break;
  case 'priorReading':goTheory(course[index-1]);break;
  case 'nextReading':goTheory(course[index+1]);break;
  case 'practice':goto(now());break;
@@ -464,7 +467,8 @@ document.addEventListener('click',async e=>{
  case 'next':goto(course[index+1]);break;
  case 'menu':menu(!document.body.classList.contains('menu'));break;
  case 'closemenu':menu(false);$('[data-act="menu"]').focus();break;
- case 'unit':expanded=expanded===+i?-1:+i;side();$('.chap[data-i="'+i+'"]').focus();break;
+ case 'unit':goTheory(list(+i)[0]);break;
+ case 'toggleUnit':expanded=expanded===+i?-1:+i;side();$('.chapter-toggle[data-i="'+i+'"]').focus();break;
  case 'theory':theory=!theory;explain();break;
  case 'variant':goto(now(),(vr()+1)%3);if($('#answerForm').getBoundingClientRect().top>innerHeight-65)$('#exercise').scrollIntoView({block:'center'});break;
  case 'hint':hint=!hint;if(hint){draft().hint=true;save()}$('#hint').hidden=!hint;b.setAttribute('aria-expanded',hint);if(hint)$('#hint').scrollIntoView({block:'nearest'});break;

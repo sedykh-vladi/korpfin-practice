@@ -29,12 +29,13 @@ function run(cases){
   switch(trial){
    case 'route':
    case 'menu':{
+    tab('learn');
     if(trial==='menu'){act('menu');ok(el('#side').offsetWidth&&$('#main').inert)}
     const target=course[(i+7)%course.length];
-    const section='.chap[data-i="'+target.u+'"]';
+    const section='.chapter-toggle[data-i="'+target.u+'"]';
     if(el(section).getAttribute('aria-expanded')!=='true')click(section);
     click('.topics [data-id="'+target.id+'"]');
-    ok(now()===target&&el('.sel').dataset.id===target.id&&el('h1').textContent.includes(target.id==='F4'?'Оборачиваемость':target.title));
+    ok(view==='reading'&&$('#meaning')&&now()===target&&el('.sel').dataset.id===target.id&&el('h1').textContent.includes(target.id==='F4'?'Оборачиваемость':target.title));
     ok(!document.body.classList.contains('menu')&&!$('#main').inert);
     if(trial==='menu')ok(!el('#side').offsetWidth);
     return '→ '+target.id;
@@ -139,6 +140,24 @@ function run(cases){
    }
    default:throw Error(trial);
   }
+ }
+ function testMenu(t){
+  const show=()=>{if(innerWidth<=940)act('menu')};
+  function atStart(topic){
+   ok(view==='reading'&&lastStudy===view&&now()===topic&&$('#meaning')&&!$('#answerForm'),'теория '+topic.id);
+   ok($('#tabs [data-act="reading"].active')&&el('.sel').dataset.id===topic.id,'активная тема');
+   ok(!document.body.classList.contains('menu')&&!$('#main').inert&&scrollY===0,'начало урока');
+  }
+  goto(t,1);fill('#note','Черновик '+t.id);show();
+  click('.topics [data-id="'+t.id+'"]');atStart(t);
+  act('practice');ok(view==='learn'&&vr()===1&&el('#note').value==='Черновик '+t.id,'возврат к задаче');
+  if(t!==list(t.u)[0])return;
+  const unit=(t.u+1)%units.length,first=list(unit)[0],toggle='.chapter-toggle[data-i="'+unit+'"]';
+  show();click(toggle);
+  ok(el(toggle).getAttribute('aria-expanded')==='true'&&now()===t&&view==='learn','список тем');
+  click(toggle);ok(el(toggle).getAttribute('aria-expanded')==='false','свернуть раздел');
+  click('.chap[data-i="'+unit+'"]');atStart(first);
+  act('pin');goto(t,1);show();click('.pins summary');click('.pins button');atStart(first);
  }
  async function testJournal(fits){
   clean();goto(course[0],0);
@@ -338,7 +357,7 @@ function run(cases){
    frameElement.width=width;void frameElement.offsetWidth;
    for(const [i,t] of course.entries()){
     try{
-     clean();goTheory(t);
+     clean();testMenu(t);clean();goTheory(t);
      const fits=()=>ok(document.documentElement.scrollWidth<=innerWidth+1,'ширина '+document.documentElement.scrollWidth+' в '+view);
      fits();checkDiagram(t,fits);checkLesson(t,fits);apply('example',i,t);apply('details',i,t);apply('warm',i,t);fits();apply('reveal',i,t);fits();
      for(let v=0;v<3;v++){
