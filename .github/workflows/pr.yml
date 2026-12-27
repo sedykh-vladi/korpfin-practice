@@ -21,7 +21,15 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --retry 5 --retry-connrefused --fail -sS -o /dev/null http://127.0.0.1:41327/
-          google-chrome --headless --disable-gpu --user-data-dir="$RUNNER_TEMP/ux-profile" --dump-dom --virtual-time-budget=90000 http://127.0.0.1:41327/ > "$RUNNER_TEMP/report.html"
+          google-chrome --headless --disable-gpu --user-data-dir="$RUNNER_TEMP/ux-profile" http://127.0.0.1:41327/ &
+          browser=$!
+          trap 'kill "$browser" "$server" 2>/dev/null || true' EXIT
+          # Let the browser finish the real interactions, including iframe loads.
+          for attempt in {1..120}; do
+            if [[ -s "$RUNNER_TEMP/results.json" ]]; then break; fi
+            kill -0 "$browser" "$server"
+            sleep 1
+          done
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import assert from 'node:assert/strict';

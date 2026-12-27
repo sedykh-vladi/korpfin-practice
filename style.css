@@ -15,9 +15,11 @@ nav button.active{color:var(--blue);font-weight:630}nav button.active:after{cont
 #layout{max-width:1640px;margin:auto;display:grid;grid-template-columns:var(--nav) minmax(0,1fr)}
 aside{background:white;border-right:1px solid var(--line);position:sticky;top:var(--top);height:calc(100dvh - var(--top));overflow:auto;padding:30px 16px;scrollbar-width:thin}
 .prog{padding:0 10px 24px}.prog h2{font-size:1.12rem;letter-spacing:-.3px}.sm,.sub,.meta{font-size:.875rem;color:var(--muted)}
-.chap{display:flex;align-items:center;gap:10px;font-size:.955rem;justify-content:flex-start;width:100%;text-align:left;padding:14px 9px;border-radius:10px;letter-spacing:-.24px;min-height:50px;line-height:1.35;font-weight:610}
-.chap .ic{font-size:1rem;color:#68738c}.chap .last{margin-left:auto;font-size:.86rem}.chap.open,.chap.open .ic{color:var(--blue)}
-.chap:hover,.topic:hover{background:#f6f8fc}.chap+.chap{margin-top:5px}
+.chapter{display:flex;align-items:stretch}
+.chap{display:flex;align-items:center;gap:10px;font-size:.955rem;justify-content:flex-start;flex:1;min-width:0;text-align:left;padding:14px 0 14px 9px;border-radius:10px;letter-spacing:-.24px;min-height:50px;line-height:1.35;font-weight:610}
+.chapter-toggle{flex:0 0 44px;border-radius:10px}
+.chapter .ic{font-size:1rem;color:#68738c}.chapter.open button,.chapter.open .ic,.chapter button:hover .ic{color:var(--blue)}
+.chapter button:hover,.topic:hover{background:#f6f8fc}.chapter+.chapter{margin-top:5px}
 .topics{position:relative;margin:0 0 10px;padding:1px 0}
 .topics:before{content:"";position:absolute;left:18px;top:20px;bottom:20px;border-left:1.5px solid #e3e7ef}
 .topic{position:relative;border-radius:9px;font-size:.91rem;line-height:1.4;padding:10px 10px 10px 40px;display:flex;justify-content:flex-start;align-items:center;text-align:left;width:100%;color:#526079;font-weight:440;margin:2px 0}
@@ -83,7 +85,7 @@ progress::-moz-progress-bar{background:var(--blue)}
 .toc{display:flex;align-items:center;gap:4px;padding:5px;border:1px solid #dbe1fa;border-radius:14px;background:#eceffd;margin-bottom:20px}
 .toc button{padding:10px 8px;flex:1;gap:10px;color:#2c419f;line-height:1.2;border-radius:9px}
 .toc button:hover{background:#fff}.toc span{background:#fff;color:#4056d6;font-variant-numeric:tabular-nums;font-size:.81rem;display:grid;place-items:center;width:22px;height:22px;border-radius:50%}
-.reading,.reading .fhead,input,textarea,.chap,.topic{scroll-margin-top:calc(var(--top) + 16px)}
+.reading,.reading .fhead,input,textarea,.chap,.chapter-toggle,.topic{scroll-margin-top:calc(var(--top) + 16px)}
 main:focus,.reading:focus,.reading .fhead:focus{outline:none}
 .reading h2{font-size:1.31rem}.reading .lf{border:1px solid #e0e5f4;border-radius:13px;padding:17px 19px;margin-top:12px;background:#f8f9fe;min-width:0}
 .reading .lf .num{background:#e6eaff;color:#2f45c1}.lf .equation{font-size:1.38rem;padding:17px 0}
