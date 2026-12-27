@@ -1,21 +1,81 @@
 'use strict';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+/* Selected icons from https://github.com/lucide-icons/lucide
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
 const icons={
- menu:'M4 6h16M4 12h16M4 18h16',book:'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14',
- fx:'M3 19c4 3 6-1 7-7l1-5c1-5 3-5 6-4M5 10h10m0 3 6 7m0-7-6 7',
- chart:'M4 4v16h17M9 15v-4m5 4V5m5 10V8',send:'m21 3-7 18-4-7-7-4 18-7Zm0 0L10 14',
- bank:'m3 9 9-6 9 6H3Zm2 3v5m4-5v5m6-5v5m4-5v5M3 20h18',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
- trend:'m3 17 6-6 4 4 8-9m-6 0h6v6',pie:'M10 3a9 9 0 1 0 11 11H10ZM14 2v8h8a9 9 0 0 0-8-8Z',
- right:'m9 6 6 6-6 6',left:'m15 6-6 6 6 6',down:'m6 9 6 6 6-6',up:'m6 15 6-6 6 6',
- repeat:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',check:'m5 12 4 4 10-10',close:'m6 6 12 12M6 18 18 6',
- shuffle:'M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3',
- bulb:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Zm1 4h4',
- edit:'M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M17 3l4 4-10 10-5 1 1-5Z',
- cloud:'M6 17a5 5 0 1 1 0-10 7 7 0 0 1 13 3 4 4 0 0 1-1 8m-10-3 3 3 5-6',
- copy:'M9 9h12v12H9zM5 15H3V3h12v2',download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
- help:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-3-13a3 3 0 1 1 5 2l-2 2v1m0 3h.01',
+ "menu": "<path d=\"M4 5h16\" /><path d=\"M4 12h16\" /><path d=\"M4 19h16\" />",
+ "book": "<path d=\"M12 5v16\" /><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />",
+ "chart": "<path d=\"M5 21v-6\" /><path d=\"M12 21V3\" /><path d=\"M19 21V9\" />",
+ "send": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" /><path d=\"M20.7 3.3 9.34 14.66\" />",
+ "bank": "<path d=\"M10 18v-7\" /><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /><path d=\"M14 18v-7\" /><path d=\"M18 18v-7\" /><path d=\"M3 22h18\" /><path d=\"M6 18v-7\" />",
+ "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 6v6h4\" />",
+ "trend": "<path d=\"M16 7h6v6\" /><path d=\"m22 7-8.5 8.5-5-5L2 17\" />",
+ "pie": "<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\" /><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\" />",
+ "right": "<path d=\"m9 18 6-6-6-6\" />",
+ "left": "<path d=\"m15 18-6-6 6-6\" />",
+ "down": "<path d=\"m6 9 6 6 6-6\" />",
+ "up": "<path d=\"m18 15-6-6-6 6\" />",
+ "repeat": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />",
+ "check": "<path d=\"M20 6 9 17l-5-5\" />",
+ "close": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />",
+ "shuffle": "<path d=\"m18 14 4 4-4 4\" /><path d=\"m18 2 4 4-4 4\" /><path d=\"M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22\" /><path d=\"M2 6h1.972a4 4 0 0 1 3.6 2.2\" /><path d=\"M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45\" />",
+ "bulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />",
+ "edit": "<path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\" /><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\" />",
+ "cloud": "<path d=\"m17 15-5.5 5.5L9 18\" /><path d=\"M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327\" />",
+ "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
+ "download": "<path d=\"M12 15V3\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><path d=\"m7 10 5 5 5-5\" />",
+ "pin": "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\" />",
+ "focus": "<path d=\"M15 3h6v6\" /><path d=\"m21 3-7 7\" /><path d=\"m3 21 7-7\" /><path d=\"M9 21H3v-6\" />",
+ "exit": "<path d=\"m14 10 7-7\" /><path d=\"M20 10h-6V4\" /><path d=\"m3 21 7-7\" /><path d=\"M4 14h6v6\" />",
+ "search": "<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />",
+ "fx": "<path d=\"M3 19c4 3 6-1 7-7l1-5c1-5 3-5 6-4M5 10h10m0 3 6 7m0-7-6 7\"/>",
+ "help": "<path d=\"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-3-13a3 3 0 1 1 5 2l-2 2v1m0 3h.01\"/>"
 };
-const ic=name=>`<svg class="ic ${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+const ic=name=>`<svg class="ic ${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 all('[data-icon]').forEach(x=>x.insertAdjacentHTML('afterbegin',ic(x.dataset.icon)));
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const fmt=s=>esc(s).replace(/\*\s*([^*]+?)\s*\*/g,'<b>$1</b>').replace(/_\{([^}]+)\}/g,'<sub>$1</sub>').replace(/\^\{([^}]+)\}/g,'<sup>$1</sup>');
@@ -25,15 +85,70 @@ const scope='__SCOPE__',server=location.protocol!=='file:'&&scope!=='offline'&&s
 let stored=true,online=false,syncing=false,cache={};
 try{cache=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch{stored=false}
 let events=cache.events||[],queue=cache.queue||[],drafts=cache.drafts||{},picked=cache.picked||{},index=get(cache.id)?course.findIndex(t=>t.id===cache.id):0;
-let view='reading',expanded=course[index].u,filter='all',logFilter='all',find='',theory=false,solution=false,hint=false,feedback=null,timer;
+let view=cache.view==='learn'?'learn':'reading',expanded=course[index].u,filter='all',logFilter='all',find='',theory=false,solution=false,hint=false,feedback=null,timer;
 const now=()=>course[index],vr=()=>picked[now().id]||0,variant=()=>now().variants[vr()],key=()=>now().id+'-'+vr(),draft=()=>drafts[key()]??={values:variant().fields.map(()=>''),note:'',hint:false};
 const historyFor=(t,v)=>events.filter(e=>e.id===t.id&&(v===undefined||e.v===v));
 const pass=e=>e.type==='check'&&grade(get(e.id),e.v,e.values).every(Boolean);
 const done=t=>historyFor(t).some(pass);
-function pendingMistake(t){return [0,1,2].find(v=>{const a=historyFor(t,v).filter(e=>e.type!=='note');return a.length&&!pass(a.at(-1))})}
-function totals(){return {done:course.filter(done).length,miss:questions.filter(t=>pendingMistake(t)!==undefined),checks:events.filter(e=>e.type==='check')}}
+const pins=new Set((cache.pins||[]).filter(id=>course.some(t=>t.id===id)));
+const positions=new Map();
+let lastStudy=view;
+function toolbar(reading){
+ const t=now(),arr=list(t.u),pinned=pins.has(t.id);
+ return `<div class="between lessonbar">
+ <div class="trail"><span>${units[t.u]}</span>${ic('right')}${reading?'Тема':'Задача'} ${arr.indexOf(t)+1} из ${arr.length}</div>
+ <div class="arrows row">
+ <button class="focusBtn" data-act="focus" aria-pressed="false" title="Скрыть программу">${ic('focus')}Фокус</button>
+ <button class="mini" data-act="pin" aria-pressed="${pinned}" title="${pinned?'Удалить закладку':'Добавить закладку'}" aria-label="Закладка">${ic('pin')}</button>
+ <button class="mini" data-act="${reading?'priorReading':'prev'}" aria-label="${reading?'Предыдущая тема':'Предыдущая задача'}" ${index===0?'disabled':''}>${ic('left')}</button>
+ <button class="mini" data-act="${reading?'nextReading':'next'}" aria-label="${reading?'Следующая тема':'Следующая задача'}" ${index===course.length-1?'disabled':''}>${ic('right')}</button>
+ </div></div>`;
+}
+function toggleFocus(enable){
+ document.body.classList.toggle('focused',enable);
+ const btn=$('[data-act="focus"]');
+ if(btn)btn.setAttribute('aria-pressed',String(enable));
+}
+function menu(open){
+ document.body.classList.toggle('menu',open);
+ $('[data-act="menu"]').setAttribute('aria-expanded',String(open));
+ $('#main').inert=open;
+ if(open)($('#side .sel')||$('#side button')).focus();
+}
+function toSection(el){
+ el.focus({preventScroll:true});el.scrollIntoView({block:'start'});
+}
+function switchView(next,errors=false){
+ const keyForView=()=>view+'-'+(view==='reading'?now().id:key());
+ if(view==='reading'||view==='learn'){
+  lastStudy=view;
+  positions.set(keyForView(),{y:scrollY,open:all('#main details').map(d=>d.open),days:$('#days')?.value,
+   tip:!$('#quickTip')?.hidden,active:document.activeElement?.matches('#main input,#main textarea')?{id:document.activeElement.id,input:document.activeElement.dataset.input}:null});
+ }
+ view=next;logFilter=errors?'errors':'all';
+ if(view==='reading'||view==='learn'){expanded=now().u;lastStudy=view;save()}
+ render();
+ const pos=positions.get(keyForView());
+ if(pos){
+  all('#main details').forEach((el,i)=>{if(pos.open[i]!=null)el.open=pos.open[i]});
+  if($('#days')&&pos.days){$('#days').value=pos.days;recalc()}
+  if($('#quickTip')&&pos.tip){$('#quickTip').hidden=false;$('#quickHint').setAttribute('aria-expanded','true')}
+ }
+ window.scrollTo(0,pos?.y||0);
+ const old=pos?.active;
+ const target=old&&(old.id?document.getElementById(old.id):$('[data-input="'+old.input+'"]'));
+ (target||$('#main')).focus({preventScroll:true});
+}
+function totals(){
+ const latest=new Map(), checks=[];
+ for(const e of events){
+  if(e.type==='check')checks.push(e);
+  if(e.type!=='note')latest.set(e.id+'-'+e.v,e);
+ }
+ return {done:course.filter(done).length,miss:[...latest.values()].filter(e=>!pass(e)),checks};
+}
 function save(){
- try{localStorage.setItem(storage,JSON.stringify({events,queue,drafts,picked,id:now().id}));stored=true}catch{stored=false}
+ try{localStorage.setItem(storage,JSON.stringify({events,queue,drafts,picked,pins:[...pins],view:lastStudy,id:now().id}));stored=true}catch{stored=false}
  syncLabel();
 }
 function syncLabel(){
@@ -75,10 +190,11 @@ window.addEventListener('online',()=>sync(true));setInterval(()=>{if(server&&que
 function side(){
  const stats=totals();
  $('#side').innerHTML=`<div class="prog"><div class="between"><h2>Программа</h2><span class="sm">${Math.round(100*stats.done/course.length)}%</span></div>
- <div class="track"><span style="width:${stats.done*4}%"></span></div><div class="sm">Решено ${stats.done} из 25 задач</div></div>`+
+ <progress value="${stats.done}" max="${course.length}" aria-label="Решено основных задач"></progress><div class="sm">Решено ${stats.done} из ${course.length} задач</div></div>`+
+ (pins.size?`<details class="pins"><summary>${ic('pin')}Закладки · ${pins.size}${ic('down')}</summary>${[...pins].map(id=>`<button data-act="topic" data-id="${id}">${esc(get(id).name)}</button>`).join('')}</details>`:'')+
  units.map((name,i)=>`<button class="chap ${expanded===i?'open':''}" data-act="unit" data-i="${i}" aria-expanded="${expanded===i}">${ic(['bank','clock','trend','pie'][i])}<span>${name}</span><span class="last">${ic(expanded===i?'up':'down')}</span></button>`+
  (expanded===i?' <div class="topics">'+list(i).map(t=>{
- const active=t===now()&&['reading','learn'].includes(view),ok=done(t),bad=pendingMistake(t)!==undefined||pendingMistake(t.mini)!==undefined;
+ const active=t===now()&&['reading','learn'].includes(view),ok=done(t),bad=stats.miss.some(e=>e.id===t.id||e.id===t.mini.id);
  return `<button data-act="topic" data-id="${t.id}" class="topic ${active?'sel':''}" ${active?'aria-current="step"':''}><span class="dot ${bad?'miss':ok?'done':''}">${bad?'!':ok?ic('check'):''}</span>${esc(t.name)}</button>`}).join('')+'</div>':'')).join('')+
  `<div class="sidefooter"><button data-act="errors">${ic('repeat')}Разобрать ошибки</button><span class="tag">${stats.miss.length}</span></div>`;
 }
@@ -98,28 +214,26 @@ function explain(){
  $('#explain').hidden=!theory;
  $('#theory').setAttribute('aria-expanded',theory);
  $('#theory').innerHTML=(theory?'Свернуть':'Формулы и пример')+ic(theory?'up':'down');
- $('#explain').innerHTML=theory?`<h3>Пример с другими числами</h3><p>${esc(t.example)}</p>${t.refs.map((n,i)=>formula(ff(n),i===0)).join('')}`:'';
+ $('#explain').innerHTML=theory?`<p>${esc(t.idea)}</p><h3>Пример с другими числами</h3><p>${esc(t.example)}</p>${t.refs.map((n,i)=>formula(ff(n),i===0)).join('')}`:'';
 }
 function learn(){
- const t=now(),v=vr(),a=variant(),d=draft(),arr=list(t.u),pos=arr.indexOf(t)+1,single=a.fields.length===1;
+ const t=now(),v=vr(),a=variant(),d=draft(),single=a.fields.length===1;
  const last=historyFor(t,v).filter(e=>e.type==='check').at(-1);
  if(!feedback&&last&&JSON.stringify(d.values)===JSON.stringify(last.values))feedback=last;
  const cols=a.data.length%3===0?3:a.data.length%2===0?2:3;
- $('#main').innerHTML=`<div class="between"><div class="trail"><span>${units[t.u]}</span>${ic('right')}Задача ${pos} из ${arr.length}</div><div class="arrows row">
- <button class="mini" data-act="prev" title="Предыдущая задача" aria-label="Предыдущая задача" ${index===0?'disabled':''}>${ic('left')}</button>
- <button class="mini" data-act="next" title="Следующая задача" aria-label="Следующая задача" ${index===24?'disabled':''}>${ic('right')}</button></div></div>
+ $('#main').innerHTML=`${toolbar(false)}
  <h1>${esc(t.title)}</h1>
- <section class="hero"><div class="lead"><div class="heroText"><h2>${ic('book')}Коротко о главном</h2><p>${esc(t.idea)}</p><button id="theory" data-act="theory" class="link" aria-controls="explain"></button></div>${$('#hero').innerHTML}</div>
- <div id="explain" class="explain" hidden></div></section>
  <section class="box" id="exercise"><div class="between"><div class="headgroup"><h2>Задача</h2><span class="tag">Вариант ${v+1} из 3</span></div>
  <button data-act="variant" class="plain" title="Переключить вариант, сохранив черновик">${ic('shuffle')}Другие числа</button></div>
  <p class="intro">${esc(a.intro)}</p><div class="facts" style="--cols:${cols}">${a.data.map(([label,value])=>`<div class="fact"><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('')}</div>
  <p class="question">${esc(a.q)}</p><form id="answerForm" novalidate><div class="answers ${single?'single':''}"><div class="inputs">
- ${a.fields.map((f,i)=>`<label class="input">${single?'':esc(f.name)}<span class="field"><input autocomplete="off" type="text" inputmode="${f.value<0?'text':'decimal'}" aria-label="${esc(f.name)}" maxlength="40" data-input="${i}" value="${esc(d.values[i])}" placeholder="${single?'Введи ответ':'Ответ'}"><span>${esc(f.unit)}</span></span><em id="field${i}" hidden></em></label>`).join('')}</div>
- <div class="actions"><button type="submit" class="primary">Проверить</button><button type="button" class="plain" data-act="hint" id="hintBtn" aria-expanded="${hint}">${ic('bulb')}Подсказка</button></div></div>
+ ${a.fields.map((f,i)=>`<label class="input">${single?'':esc(f.name)}<span class="field"><input autocomplete="off" type="text" inputmode="${f.value<0?'text':'decimal'}" aria-label="${esc(f.name)}" maxlength="40" aria-describedby="field${i} notice" data-input="${i}" value="${esc(d.values[i])}" placeholder="${single?'Введи ответ':'Ответ'}"><span>${esc(f.unit)}</span></span><em id="field${i}" hidden></em></label>`).join('')}</div>
+ <div class="actions"><button type="submit" class="primary">Проверить</button><button type="button" class="plain" data-act="hint" id="hintBtn" aria-controls="hint" aria-expanded="${hint}">${ic('bulb')}Подсказка</button></div></div>
  <div id="notice" role="alert"></div>${a.fields.some(f=>!Number.isInteger(f.value))||a.fields.some(f=>f.unit==='%')?`<p class="rounding">Округляй в конце до ${a.fields.some(f=>f.digits===3)?'трёх':'двух'} знаков.${a.fields.some(f=>f.unit==='%')?' Для 12% введи 12.':''}</p>`:''}</form>
  <div class="hint" id="hint" ${hint?'':'hidden'}>${esc(t.hint)}</div>
  <div id="response" aria-live="polite"></div>
+ <button id="theory" data-act="theory" class="link" aria-controls="explain"></button>
+ <div id="explain" class="explain" hidden></div>
  <details class="work" ${d.note?'open':''}><summary>${ic('edit')}Ход решения и вопрос ${ic('down')}</summary>
  <textarea id="note" maxlength="1600" placeholder="Напиши свои расчёты или задай вопрос по этому шагу…" aria-label="Ход решения и вопрос">${esc(d.note)}</textarea>
  <div class="between"><span class="sm" id="noteState">При проверке текст попадёт в журнал.</span><button class="linebtn" data-act="note">Сохранить в журнал</button></div></details></section>
@@ -148,7 +262,7 @@ function respond(){
  <p>${win?esc(output(t,vr(),[],true)):esc(why)}</p></div>`:'')+
  (solution?`<div class="solution"><h3>Решение по шагам</h3><ol>${a.solution.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol></div>`:'')+
  (flags.length||solution?`<div class="bottom">${win?`<button class="primary" data-act="${canNext?'next':'log'}">${canNext?'Следующая задача':'К результатам'}</button>`:''}
- ${solution?'<button data-act="variant" class="link">Решить с другими числами</button>':'<button data-act="show" class="link">Разобрать по шагам</button>'}${!win&&flags.length?'<button class="plain" data-act="retry">Исправить ответ</button>':''}</div>`:'');
+ ${solution?'<button data-act="variant" class="link">Решить с другими числами</button>':''}${!win&&flags.length?'<button class="plain" data-act="retry">Исправить ответ</button>':''}</div>`:'');
 }
 function check(){
  const answers=grade(now(),vr(),draft().values),invalid=answers.indexOf(null);
@@ -161,27 +275,28 @@ function goto(t,v){
  if(!t)return;
  index=course.indexOf(t);expanded=t.u;
  if(v!==undefined)picked[t.id]=Number(v);
- feedback=null;theory=hint=solution=false;view='learn';logFilter='all';save();render();window.scrollTo(0,0);
+ feedback=null;theory=hint=solution=false;view=lastStudy='learn';logFilter='all';save();render();window.scrollTo(0,0);$('#main').focus({preventScroll:true});
 }
 function catalog(){
- $('#main').innerHTML=`<div class="trail">Справочник по лекциям</div><h1>Формулы</h1><input type="search" id="search" aria-label="Поиск формул" placeholder="Номер, показатель или обозначение" value="${esc(find)}">
- <div class="filters">${[['all','Все · '+formulas.length],['my','Подборка · 97'],['task','К текущей задаче · '+new Set([...now().refs,...now().reading.refs]).size]].map(([k,label])=>`<button class="${filter===k?'active':''}" data-act="filter" data-f="${k}">${label}</button>`).join('')}</div>
- <div class="box formulaList" id="formulas"></div>`;showFormulas();
+ $('#main').innerHTML=`<button class="link" data-act="back">${ic('left')}${lastStudy==='learn'?'К задаче':'К уроку'} · ${esc(now().name)}</button><h1>Формулы</h1><div class="searchbox">${ic('search')}<input type="search" id="search" aria-label="Поиск формул" placeholder="Номер, показатель или обозначение" value="${esc(find)}" aria-keyshortcuts="/"></div>
+ <div class="filters">${[['all','Все · '+formulas.length],['my','Подборка · 97'],['task','К текущей задаче · '+new Set([...now().refs,...now().reading.refs]).size]].map(([k,label])=>`<button class="${filter===k?'active':''}" aria-pressed="${filter===k}" data-act="filter" data-f="${k}">${label}</button>`).join('')}</div>
+ <p id="matches" role="status" class="sm"></p><div class="box formulaList" id="formulas"></div>`;showFormulas();
 }
 function showFormulas(){
  const norm=x=>String(x).toLowerCase().replaceAll('ё','е').replace(/№/g,'').trim(),query=norm(find);
  const filtered=formulas.filter(f=>(filter==='all'||(filter==='my'?f.chosen:[...now().refs,...now().reading.refs].includes(f.n)))&&
  (!query||(/^\d+$/.test(query)?+query===f.n:norm(f.title+' '+f.legend+' '+f.note).includes(query))));
+ $('#matches').textContent='Найдено формул · '+filtered.length;
  $('#formulas').innerHTML=filtered.length?filtered.map(f=>formula(f,filtered.length===1)).join(''):'<div class="empty">Совпадений нет. Попробуй номер или другое обозначение.</div>';
 }
 
 function date(e){return new Date(e.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function log(){
  const s=totals(),scount=s.checks.filter(pass).length;
- const rows=events.slice().reverse().filter(e=>logFilter==='all'||(logFilter==='notes'?e.note:pendingMistake(get(e.id))!==undefined&&e.v===pendingMistake(get(e.id))&&e===historyFor(get(e.id),e.v).filter(a=>a.type!=='note').at(-1)));
+ const rows=events.slice().reverse().filter(e=>logFilter==='all'||(logFilter==='notes'?e.note:s.miss.includes(e)));
  $('#main').innerHTML=`<div class="trail">Журнал занятий</div><h1>Результаты</h1><p class="sm" style="margin-bottom:14px">Пройдено разминок · ${course.filter(t=>done(t.mini)).length} из 25</p>
  <div class="box metric"><div><b>${s.done} из 25</b><span class="sm">Основных задач</span></div><div><b>${scount} из ${s.checks.length}</b><span class="sm">Верных попыток с разминкой</span></div><div><b>${s.miss.length}</b><span class="sm">На повторение</span></div></div>
- <div class="filters">${[['all','Весь журнал'],['errors','К повторению'],['notes','С записями']].map(([k,l])=>`<button data-act="logfilter" data-f="${k}" class="${logFilter===k?'active':''}">${l}</button>`).join('')}</div>
+ <div class="filters">${[['all','Весь журнал'],['errors','К повторению'],['notes','С записями']].map(([k,l])=>`<button aria-pressed="${logFilter===k}" data-act="logfilter" data-f="${k}" class="${logFilter===k?'active':''}">${l}</button>`).join('')}</div>
  ${rows.length?rows.map(e=>{
  const t=get(e.id),ok=pass(e),a=t.variants[e.v];
  const opened=historyFor(t,e.v).some(x=>x.type==='show'&&x.at<=e.at);
@@ -205,8 +320,8 @@ function report(){
   if(h.length)lines.push('Ответ для сверки — '+output(t,v,[],true));
  }
  for(const e of relevant)add(get(e.id),e.v,historyFor(get(e.id),e.v));
- const active=view==='reading'?now().mini:now(),numV=active.mainId?0:vr();
- const d=active.mainId?drafts[active.id+'-0']:draft(),last=historyFor(active,numV).at(-1);
+ const active=lastStudy==='reading'?now().mini:now(),numV=active.mainId?0:vr();
+ const d=active.mainId?(drafts[active.id+'-0']||{values:[''],note:''}):draft(),last=historyFor(active,numV).at(-1);
  if((d.note||d.values.some(Boolean))&&(!last||last.note!==d.note.trim()||JSON.stringify(last.values)!==JSON.stringify(d.values))){
  add(active,numV,[]);lines.push('Черновик — '+output(active,numV,d.values)+' '+d.note)
  }else if(!events.length)add(active,numV,[]);
@@ -222,10 +337,12 @@ function share(){
  modal.showModal();
 }
 function render(){
- document.body.classList.remove('menu');
+ menu(false);
  all('#tabs button').forEach(x=>{x.classList.toggle('active',x.dataset.act===view);x.setAttribute('aria-pressed',x.dataset.act===view)});
  side();syncLabel();
+ $('[data-act="form"]').title='Поиск по формулам (/)';
  if(view==='reading')lecture();else if(view==='learn')learn();else if(view==='form')catalog();else log();
+ document.title=$('#main h1').textContent+' · КорпФин';
 }
 document.addEventListener('input',e=>{
  const el=e.target;
@@ -236,8 +353,18 @@ document.addEventListener('input',e=>{
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button,[data-act]');if(!b)return;
  const {act,id,v,i,f}=b.dataset;
- if(['reading','learn','form','log','errors'].includes(act)){view=act==='errors'?'log':act;logFilter=act==='errors'?'errors':'all';if(act==='learn'||act==='reading')expanded=now().u;render();window.scrollTo(0,0);return}
+ if(['reading','learn','form','log','errors'].includes(act)){switchView(act==='errors'?'log':act,act==='errors');return}
  switch(act){
+ case 'back':switchView(lastStudy);break;
+ case 'jump':toSection(document.getElementById(id));break;
+ case 'focus':toggleFocus(true);$('[data-act="exitFocus"]').focus({preventScroll:true});break;
+ case 'exitFocus':toggleFocus(false);$('[data-act="focus"]')?.focus({preventScroll:true});break;
+ case 'pin':{
+  const k=now().id;
+  if(pins.has(k))pins.delete(k);else pins.add(k);
+  b.setAttribute('aria-pressed',pins.has(k));b.title=pins.has(k)?'Удалить закладку':'Добавить закладку';
+  save();side();toast(pins.has(k)?'Тема в закладках':'Закладка удалена');break;
+ }
  case 'go':if(get(id).mainId)goTheory(get(get(id).mainId),true);else goto(get(id),v);break;
  case 'topic':if(view==='learn')goto(get(id));else goTheory(get(id));break;
  case 'priorReading':goTheory(course[index-1]);break;
@@ -245,9 +372,9 @@ document.addEventListener('click',async e=>{
  case 'practice':goto(now());break;
  case 'prev':goto(course[index-1]);break;
  case 'next':goto(course[index+1]);break;
- case 'menu':document.body.classList.toggle('menu');break;
- case 'closemenu':document.body.classList.remove('menu');break;
- case 'unit':expanded=expanded===+i?-1:+i;side();$('#side .chap.open')?.scrollIntoView({block:'nearest'});break;
+ case 'menu':menu(!document.body.classList.contains('menu'));break;
+ case 'closemenu':menu(false);$('[data-act="menu"]').focus();break;
+ case 'unit':expanded=expanded===+i?-1:+i;side();$('.chap[data-i="'+i+'"]').focus();break;
  case 'theory':theory=!theory;explain();break;
  case 'variant':goto(now(),(vr()+1)%3);if($('#answerForm').getBoundingClientRect().top>innerHeight-65)$('#exercise').scrollIntoView({block:'center'});break;
  case 'hint':hint=!hint;if(hint){draft().hint=true;save()}$('#hint').hidden=!hint;b.setAttribute('aria-expanded',hint);if(hint)$('#hint').scrollIntoView({block:'nearest'});break;
@@ -260,8 +387,8 @@ document.addEventListener('click',async e=>{
  case 'note':
   if(!draft().note.trim()){$('#noteState').textContent='Сначала напиши вопрос или ход решения.';$('#note').focus();break}
   record('note');$('#noteState').textContent='Запись добавлена в журнал';toast('Запись добавлена в журнал');break;
- case 'filter':filter=f;find='';catalog();break;
- case 'logfilter':logFilter=f;log();break;
+ case 'filter':filter=f;catalog();$('.filters .active').focus({preventScroll:true});break;
+ case 'logfilter':logFilter=f;log();$('.filters .active').focus({preventScroll:true});break;
  case 'share':share();break;
  case 'close':$('#modal').close();break;
  case 'copy':{
@@ -274,5 +401,16 @@ document.addEventListener('click',async e=>{
  }
  }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu')});
+document.addEventListener('keydown',e=>{
+ if($('#modal').open||e.isComposing||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='Escape'){
+  if(document.body.classList.contains('menu')){menu(false);$('[data-act="menu"]').focus()}
+  else if(view==='form'){e.preventDefault();switchView(lastStudy)}
+  else if(document.body.classList.contains('focused'))$('[data-act="exitFocus"]').click();
+ }else if(e.key==='/'&&!e.target.matches('input,textarea,[contenteditable]')){
+  e.preventDefault();if(view!=='form')switchView('form');
+  $('#search').focus();$('#search').select();
+ }
+});
+matchMedia('(max-width:940px)').addEventListener('change',()=>menu(false));
 render();sync(true);

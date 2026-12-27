@@ -21,23 +21,24 @@ function recalc(){
  $('#cashEffect').textContent=(d===30?'Один день отсрочки связывает 2 млн ₽. Попробуй сдвинуть ползунок до 20 дней.':(d<30?'Высвободится ':'Дополнительно потребуется ')+2*Math.abs(d-30)+' млн ₽. Изменение срока на '+Math.abs(d-30)+' дн. умножаем на 2 млн ₽ в день.');
 }
 function lecture(){
- const t=now(),x=t.reading,m=t.mini,u=m.variants[0],arr=list(t.u),pos=arr.indexOf(t)+1;
+ const t=now(),x=t.reading,m=t.mini,u=m.variants[0];
  const history=historyFor(m),last=history.filter(e=>e.type==='check').at(-1);
  const d=drafts[m.id+'-0']??={values:[''],note:'',hint:false};
  const title=t.id==='F4'?'Оборачиваемость и финансовый цикл':t.title;
- $('#main').innerHTML=`<div class="between"><div class="trail"><span>${units[t.u]}</span>${ic('right')}Тема ${pos} из ${arr.length}</div><div class="arrows row">
- <button class="mini" data-act="priorReading" aria-label="Предыдущая тема" ${index===0?'disabled':''}>${ic('left')}</button>
- <button class="mini" data-act="nextReading" aria-label="Следующая тема" ${index===course.length-1?'disabled':''}>${ic('right')}</button></div></div>
+ $('#main').innerHTML=`${toolbar(true)}
  <h1>${esc(title)}</h1>
- <section class="hero"><div class="lead"><div class="heroText"><h2>${ic('book')}Вопрос для бизнеса</h2><p class="why">${esc(x.why)}</p><button class="link" data-act="practice">Перейти к практике</button></div>${$('#hero').innerHTML}</div></section>
- <div class="box reading"><div class="between"><h2>Краткая теория</h2><span class="sub">Слайды ${x.slides}</span></div>
+ <p class="why">${esc(x.why)}</p>
+ <div class="toc" role="group" aria-label="Перейти к разделу урока">
+ ${[['meaning','Суть'],['equations','Формулы'],['example','Пример'],['warmup','Разминка']].map(([id,label],i)=>`<button data-act="jump" data-id="${id}"><span>${i+1}</span>${label}</button>`).join('')}
+ </div>
+ <div class="box reading" id="meaning" tabindex="-1"><div class="between"><h2>Краткая теория</h2><span class="sub">Слайды ${x.slides}</span></div>
  ${x.body.split('|').map(p=>'<p>'+esc(p)+'</p>').join('')}
- <h3 class="fhead">Формулы из лекции</h3>${x.refs.map(lectureFormula).join('')}</div>
- <section class="box reading"><h2>Разберём пример</h2><p>${esc(t.example)}</p><div class="insight"><b>Что это значит</b><p>${esc(x.interpret)}</p></div>${t.id==='F4'?cycle():''}</section>
- <section class="box reading" id="warmup"><div class="between"><h2>Проверь себя</h2><span class="tag">Разминка</span></div>
+ <h2 class="fhead" id="equations" tabindex="-1">Формулы из лекции</h2>${x.refs.map(lectureFormula).join('')}</div>
+ <section class="box reading" id="example" tabindex="-1"><h2>Разберём пример</h2><p>${esc(t.example)}</p><div class="insight"><b>Что это значит</b><p>${esc(x.interpret)}</p></div>${t.id==='F4'?cycle():''}</section>
+ <section class="box reading" id="warmup" tabindex="-1"><div class="between"><h2>Проверь себя</h2><span class="tag">Разминка</span></div>
  <p>${esc(x.question)}</p>
  <form id="quick"><div class="answers single"><div class="inputs"><label class="input"><span class="field"><input id="quickValue" aria-label="Ответ на разминку" autocomplete="off" maxlength="40" type="text" inputmode="decimal" placeholder="Введи ответ" value="${esc(d.values[0])}"><span>${esc(x.unit)}</span></span></label></div>
- <div class="actions"><button type="submit" class="primary">Проверить</button><button type="button" class="plain" id="quickHint">${ic('bulb')}Подсказка</button></div></div></form>
+ <div class="actions"><button type="submit" class="primary">Проверить</button><button type="button" class="plain" id="quickHint" aria-controls="quickTip" aria-expanded="false">${ic('bulb')}Подсказка</button></div></div></form>
  <div id="quickTip" class="hint" hidden>${esc(x.tip)}</div><div id="quickFeedback" aria-live="polite"></div>
  <details class="work" ${d.note?'open':''}><summary>${ic('edit')}Вопрос по теории ${ic('down')}</summary>
  <textarea id="quickNote" maxlength="1600" placeholder="Какой шаг остался непонятным?" aria-label="Вопрос по теории">${esc(d.note)}</textarea>
@@ -58,7 +59,7 @@ function lecture(){
   if(!d.note.trim()){$('#askStatus').textContent='Введи вопрос по теории.';return}
   record('note',m);$('#askStatus').textContent='Вопрос сохранён в журнале.';
  };
- $('#quickHint').onclick=()=>{$('#quickTip').hidden=!$('#quickTip').hidden;d.hint=true;save()};
+ $('#quickHint').onclick=()=>{$('#quickTip').hidden=!$('#quickTip').hidden;$('#quickHint').setAttribute('aria-expanded',!$('#quickTip').hidden);if(!$('#quickTip').hidden)d.hint=true;save()};
  $('#quick').onsubmit=e=>{
   e.preventDefault();d.values[0]=input.value;
   if(parse(input.value,u.fields[0])===null){box.innerHTML='<p class="bad">Введи число. Можно использовать запятую или точку.</p>';input.focus();return}
@@ -69,6 +70,6 @@ function lecture(){
 }
 function goTheory(t,toWarm=false){
  if(!t)return;
- index=course.indexOf(t);expanded=t.u;view='reading';feedback=null;theory=hint=solution=false;save();render();window.scrollTo(0,0);
- if(toWarm)$('#warmup').scrollIntoView({block:'start'});
+ index=course.indexOf(t);expanded=t.u;view=lastStudy='reading';feedback=null;theory=hint=solution=false;save();render();window.scrollTo(0,0);
+ if(toWarm)toSection($('#warmup'));else $('#main').focus({preventScroll:true});
 }

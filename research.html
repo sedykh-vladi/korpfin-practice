@@ -1,0 +1,1972 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>КорпФин · Исследование интерфейса</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#192443;font:16px/1.55 system-ui,-apple-system,sans-serif}
+main{width:min(1110px,93%);margin:38px auto 70px}header{background:#19264a;color:#fff;padding:clamp(22px,4vw,47px);border-radius:24px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,5vw,53px);line-height:1.08;letter-spacing:-.04em;margin:12px 0 16px}header p{max-width:70ch;color:#e3e9ff;font-size:1.06rem}
+header small{color:#c6d6ff;letter-spacing:.08em;font-weight:650}h2{font-size:1.5rem;letter-spacing:-.02em;margin-top:30px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:17px 0}.grid div,details,article{background:white;border:1px solid #dfe4ee;border-radius:15px;padding:20px}
+.grid b{color:#3049cf;font-size:1.05rem}p+p,.grid p,details p{margin-top:8px}a{color:#2645bc;text-underline-offset:3px;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:650}
+details{margin:10px 0}li{margin:7px 0}.search{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0 5px}input,select{min-width:0;background:#fff;border:1px solid #cdd5e3;border-radius:10px;padding:11px 12px;color:#192443;font:inherit;max-width:100%}input{flex:1;min-width:min(220px,100%)}small,.sm{font-size:.875rem;color:#55637e}
+article{margin:11px 0;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:22px;break-inside:avoid}article h3{margin-top:4px;font-size:1rem}article small{display:block}article p{font-size:.94rem;margin:5px 0}strong{color:#17634e}strong.drop{color:#995117}#count{margin:12px 0 15px}
+@media(max-width:780px){main{margin-top:15px}.grid,article{grid-template-columns:1fr;gap:12px}select{flex:1}article{padding:17px}}@media print{.search{display:none}header{background:white;color:black}header p,header small{color:#333}body{font-size:12px}}
+</style></head>
+<body><main>
+<header><small>КОРПФИН &nbsp; / &nbsp; 27 ДЕКАБРЯ 2026</small><h1>Как устроен урок</h1>
+<p>Разбор 100 сайтов из категории Education, 40 статей о дизайне и открытых страниц 50 технологических компаний. В каждом случае проверяем, помогает ли конкретный приём перейти к содержанию, разобраться в формуле или вернуться к своей задаче.</p></header>
+<h2>Что изменилось в практикуме</h2>
+<div class="grid"><div><b>Быстрее к сути</b><p>Перед теорией стоит вопрос из практики. Из оглавления можно перейти сразу к примеру. В задаче сначала видны данные, подсказку и формулы открывает сам ученик.</p></div>
+<div><b>Проще продолжить</b><p>Закладка сохраняет тему. Клавиша / открывает поиск формул, Esc возвращает к прежнему месту. В режиме «Фокус» программа скрыта.</p></div>
+<div><b>Понятнее, что повторить</b><p>Журнал различает ошибки в разных вариантах одной задачи. После верного ответа исчезает только исправленный вариант. Разминка учитывается отдельно.</p></div></div>
+<details open><summary>Как выбраны 190 источников</summary>
+<p><b>Сайты.</b> Взяты места 1–100 в категории Education из декабрьского рейтинга Sitemetrics за 2026 год. <a href="https://www.sitemetrics.com/categories/education/">Первая часть</a> и <a href="https://www.sitemetrics.com/categories/education/?start=51">вторая часть</a> отражают относительную заметность сайтов в мировом рейтинге. Это не число посещений. В выборке есть университеты и порталы, включая спорную классификацию 247Sports. Чтобы сохранить исходный порядок, состав первой сотни оставлен без замены.</p>
+<p><b>Статьи.</b> Общего открытого рейтинга мировых просмотров не найдено. За 2025 год вошли десять наиболее читаемых текстов <a href="https://www.nngroup.com/articles/top-articles-2025/">NN/g</a> и десять лидеров по кликам и просмотрам <a href="https://www.uxtigers.com/post/2025-review">UX Tigers</a>. За 2026 год взяты десять самых популярных при выходе материалов <a href="https://www.nngroup.com/articles/top-articles-2026/">NN/g</a> и десять статей о дизайне из <a href="https://www.itsnicethat.com/features/review-of-the-year-2026-top-50-most-read-141226">50 самых читаемых материалов It’s Nice That</a>. Номера относятся к списку своего издания. Показатели между изданиями напрямую не сравниваются.</p>
+<p><b>ИТ.</b> Первые 50 компаний в категории Tech по капитализации на <a href="https://companiesmarketcap.com/tech/largest-tech-companies-by-market-cap/">CompaniesMarketCap</a> на дату исследования. Рейтинг обновляется. Изучались доступные страницы продуктов, справки, документация и описания приложений. Закрытые экраны не проверялись. Список компаний сам по себе ничего не говорит об их технологическом стеке.</p>
+</details>
+<details><summary>Какие библиотеки рассматривались</summary>
+<ul>
+<li><a href="https://lucide.dev/guide/">Lucide</a> вошла в сборку. Встроены только используемые SVG и текст лицензии. Для отрисовки сети не требуется.</li>
+<li>У <a href="https://base-ui.com/react/components/accordion">Base UI</a> и <a href="https://www.radix-ui.com/primitives/docs/components/tabs">Radix Primitives</a> рассмотрены сворачиваемые секции и переключение разделов. Для этой страницы достаточно элементов details, summary и кнопок с явным состоянием. Добавлять среду React для них не потребовалось.</li>
+<li><a href="https://react-aria.adobe.com/SearchField">React Aria</a> дала ориентир для поля поиска с подписью. Использованы нативное поле search, счётчик совпадений и возврат с клавиатуры.</li>
+<li><a href="https://webawesome.com/docs/components/tab-group/">Web Awesome</a> позволяет собрать группу вкладок как веб-компонент. Уже существующая навигация открывает четыре отдельных представления, ещё один компонент дублировал бы её.</li>
+<li><a href="https://floating-ui.com/docs/floatingfocusmanager">Floating UI</a> пригодна для всплывающих панелей. Здесь подсказка остаётся в потоке документа, а отчёт открывается в dialog.</li>
+<li><a href="https://katex.org/docs/browser">KaTeX</a> пригодится при переходе к вводу LaTeX. В текущих 110 формулах уже есть дерево выражений. Сохранили его, чтобы не добавлять второй формат и комплект шрифтов.</li>
+</ul>
+<p>Для проверки ориентировались на <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a> и <a href="https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/20072004.pdf">рекомендации IES по организации обучения</a>. Отдельной аттестации доступности не проводилось.</p></details>
+<details><summary>Как проверяли решения и что убрали</summary>
+<p>Наблюдения по источникам собраны до запуска проверок. Похожие идеи сведены к общим компонентам. Для каждого источника по очереди выбирается урок, применяется соответствующий сценарий, проверяется результат и сбрасывается состояние. Уже полезные функции, например расшифровки обозначений, проверяются повторно. Эти сценарии не равнозначны 190 самостоятельным переработкам интерфейса.</p>
+<p>Для 32 случаев на тестовой странице временно добавляется лента, обложка, вторая навигация либо дополнительная основная кнопка. Измеряется сдвиг текста или число добавленных кнопок. Затем вставка удаляется. Указанные размеры относятся только к этим пробным блокам. В учебной сборке такие элементы отсутствуют.</p>
+<p>Дополнительно проверяются 25 тем с тремя вариантами при ширине 320, 390, 768, 1024 и 1366 пикселей. Проверки оценивают работу страницы. Чтобы измерить концентрацию и запоминание, потребуется отдельное исследование с учениками.</p>
+</details>
+<h2>Источники и проверка</h2>
+<div class="search"><input type="search" id="q" aria-label="Поиск по источникам" placeholder="Например, Coursera или закладка">
+<select id="group" aria-label="Группа"><option value="">Все источники</option><option value="E">100 сайтов</option><option value="A">40 статей</option><option value="T">50 ИТ-компаний</option></select>
+<select id="choice" aria-label="Решение"><option value="">Все решения</option><option value="keep">Оставить</option><option value="drop">Убрать</option></select></div>
+<div class="sm" role="status" id="count"></div><section id="rows"></section></main>
+<script id="sources" type="application/json">[
+ {
+  "group": "E",
+  "rank": 1,
+  "source": "",
+  "name": "mit.edu",
+  "url": "https://mit.edu/",
+  "mode": "page",
+  "trial": "jump",
+  "note": "MIT разделяет блоки о вузе и поиск, есть пропуск к содержанию"
+ },
+ {
+  "group": "E",
+  "rank": 2,
+  "source": "",
+  "name": "duolingo.com",
+  "url": "https://blog.duolingo.com/",
+  "mode": "linked",
+  "trial": "-feed",
+  "note": "В блоге Duolingo рубрики перемежаются подборками редакции"
+ },
+ {
+  "group": "E",
+  "rank": 3,
+  "source": "",
+  "name": "cornell.edu",
+  "url": "https://lsc.cornell.edu/how-to-study/",
+  "mode": "linked",
+  "trial": "step",
+  "note": "Cornell собирает способы учёбы на странице How to Study"
+ },
+ {
+  "group": "E",
+  "rank": 4,
+  "source": "",
+  "name": "instructure.com",
+  "url": "https://instructure.com/",
+  "mode": "page",
+  "trial": "route",
+  "note": "У Instructure разные сценарии высшей и школьной ступени"
+ },
+ {
+  "group": "E",
+  "rank": 5,
+  "source": "",
+  "name": "harvard.edu",
+  "url": "https://harvard.edu/",
+  "mode": "page",
+  "trial": "route",
+  "note": "Harvard разводит программы по уровню подготовки"
+ },
+ {
+  "group": "E",
+  "rank": 6,
+  "source": "",
+  "name": "quizlet.com",
+  "url": "https://help.quizlet.com/hc/en-ca/articles/18312306436365-Studying-with-Study-Guides",
+  "mode": "linked",
+  "trial": "details",
+  "note": "Quizlet даёт руководство по учебным конспектам и связанные вопросы"
+ },
+ {
+  "group": "E",
+  "rank": 7,
+  "source": "",
+  "name": "udemy.com",
+  "url": "https://udemy.com/",
+  "mode": "page",
+  "trial": "warm",
+  "note": "В Udemy практика соседствует с выбором навыка"
+ },
+ {
+  "group": "E",
+  "rank": 8,
+  "source": "",
+  "name": "academia.edu",
+  "url": "https://academia.edu/",
+  "mode": "page",
+  "trial": "-promo",
+  "note": "У Academia заметный вход в сообщество конкурирует с чтением"
+ },
+ {
+  "group": "E",
+  "rank": 9,
+  "source": "",
+  "name": "coursera.org",
+  "url": "https://coursera.org/",
+  "mode": "page",
+  "trial": "step",
+  "note": "Coursera сразу предлагает маршрут к программе обучения"
+ },
+ {
+  "group": "E",
+  "rank": 10,
+  "source": "",
+  "name": "stanford.edu",
+  "url": "https://stanford.edu/",
+  "mode": "page",
+  "trial": "filter",
+  "note": "Stanford группирует исследования по направлениям"
+ },
+ {
+  "group": "E",
+  "rank": 11,
+  "source": "",
+  "name": "berkeley.edu",
+  "url": "https://berkeley.edu/",
+  "mode": "page",
+  "trial": "-wall",
+  "note": "Berkeley дублирует входы по ролям и типам материалов"
+ },
+ {
+  "group": "E",
+  "rank": 12,
+  "source": "",
+  "name": "clever.com",
+  "url": "https://clever.com/",
+  "mode": "page",
+  "trial": "route",
+  "note": "В Clever отдельно собраны задачи школ и инструменты доступа"
+ },
+ {
+  "group": "E",
+  "rank": 13,
+  "source": "",
+  "name": "ixl.com",
+  "url": "https://ixl.com/",
+  "mode": "page",
+  "trial": "progress",
+  "note": "У IXL учебный план связан с персональной практикой"
+ },
+ {
+  "group": "E",
+  "rank": 14,
+  "source": "",
+  "name": "collegeboard.org",
+  "url": "https://collegeboard.org/",
+  "mode": "page",
+  "trial": "sense",
+  "note": "College Board начинает выбор колледжа с задачи посетителя"
+ },
+ {
+  "group": "E",
+  "rank": 15,
+  "source": "",
+  "name": "wisc.edu",
+  "url": "https://wisc.edu/",
+  "mode": "page",
+  "trial": "find",
+  "note": "Wisconsin отделяет поиск людей и страниц"
+ },
+ {
+  "group": "E",
+  "rank": 16,
+  "source": "",
+  "name": "ubc.ca",
+  "url": "https://ubc.ca/",
+  "mode": "page",
+  "trial": "jump",
+  "note": "UBC предлагает прямые пути к ключевым сервисам и поступлению"
+ },
+ {
+  "group": "E",
+  "rank": 17,
+  "source": "",
+  "name": "umn.edu",
+  "url": "https://success.umn.edu/resources",
+  "mode": "linked",
+  "trial": "warm",
+  "note": "Minnesota собирает самостоятельные упражнения в отдельной рубрике"
+ },
+ {
+  "group": "E",
+  "rank": 18,
+  "source": "",
+  "name": "asu.edu",
+  "url": "https://asu.edu/",
+  "mode": "page",
+  "trial": "-feed",
+  "note": "Новостное поздравление ASU предшествует учебным ссылкам"
+ },
+ {
+  "group": "E",
+  "rank": 19,
+  "source": "",
+  "name": "wordwall.net",
+  "url": "https://wordwall.net/",
+  "mode": "page",
+  "trial": "return",
+  "note": "Wordwall предлагает продолжить редактирование занятия"
+ },
+ {
+  "group": "E",
+  "rank": 20,
+  "source": "",
+  "name": "uci.edu",
+  "url": "https://uci.edu/",
+  "mode": "page",
+  "trial": "jump",
+  "note": "На странице UCI есть переходы сразу к основному содержимому и подвалу"
+ },
+ {
+  "group": "E",
+  "rank": 21,
+  "source": "",
+  "name": "khanacademy.org",
+  "url": "https://support.khanacademy.org/hc/en-us/articles/360030707832-How-do-I-find-content-to-assign-to-my-students-on-Khan-Academy",
+  "mode": "linked",
+  "trial": "find",
+  "note": "В справке Khan Academy описан путь поиска материала для задания"
+ },
+ {
+  "group": "E",
+  "rank": 22,
+  "source": "",
+  "name": "classlink.com",
+  "url": "https://www.classlink.com/resources/sso-search",
+  "mode": "linked",
+  "trial": "filter",
+  "note": "В ClassLink длинный каталог поставщиков сгруппирован по назначению"
+ },
+ {
+  "group": "E",
+  "rank": 23,
+  "source": "",
+  "name": "padlet.com",
+  "url": "https://padlet.com/",
+  "mode": "page",
+  "trial": "step",
+  "note": "Padlet предлагает сразу создать доску"
+ },
+ {
+  "group": "E",
+  "rank": 24,
+  "source": "",
+  "name": "ucla.edu",
+  "url": "https://ucla.edu/",
+  "mode": "page",
+  "trial": "-feed",
+  "note": "UCLA отводит первый блок новостям и событиям"
+ },
+ {
+  "group": "E",
+  "rank": 25,
+  "source": "",
+  "name": "msu.edu",
+  "url": "https://msu.edu/",
+  "mode": "page",
+  "trial": "jump",
+  "note": "Michigan State даёт переходы через шапку к основному тексту"
+ },
+ {
+  "group": "E",
+  "rank": 26,
+  "source": "",
+  "name": "utoronto.ca",
+  "url": "https://utoronto.ca/",
+  "mode": "page",
+  "trial": "route",
+  "note": "У Toronto разделение по стадии обучения видно прямо в меню"
+ },
+ {
+  "group": "E",
+  "rank": 27,
+  "source": "",
+  "name": "columbia.edu",
+  "url": "https://columbia.edu/",
+  "mode": "page",
+  "trial": "pin",
+  "note": "У Columbia востребованные разделы вынесены в отдельную группу"
+ },
+ {
+  "group": "E",
+  "rank": 28,
+  "source": "",
+  "name": "kahoot.it",
+  "url": "https://kahoot.com/what-is-kahoot/",
+  "mode": "linked",
+  "trial": "step",
+  "note": "Kahoot объясняет сценарий через последовательность создания, игры и обмена"
+ },
+ {
+  "group": "E",
+  "rank": 29,
+  "source": "",
+  "name": "ox.ac.uk",
+  "url": "https://ox.ac.uk/",
+  "mode": "page",
+  "trial": "find",
+  "note": "Oxford отделяет поиск от списков курсов"
+ },
+ {
+  "group": "E",
+  "rank": 30,
+  "source": "",
+  "name": "psu.edu",
+  "url": "https://psu.edu/",
+  "mode": "page",
+  "trial": "route",
+  "note": "В Penn State тип программы раскрывает перечень направлений"
+ },
+ {
+  "group": "E",
+  "rank": 31,
+  "source": "",
+  "name": "colorado.edu",
+  "url": "https://www.colorado.edu/oue/tutoring",
+  "mode": "linked",
+  "trial": "find",
+  "note": "Colorado предлагает несколько способов найти помощь"
+ },
+ {
+  "group": "E",
+  "rank": 32,
+  "source": "",
+  "name": "wayground.com",
+  "url": "https://wayground.com/",
+  "mode": "page",
+  "trial": "retry",
+  "note": "Wayground связывает проведение урока с оценкой понимания"
+ },
+ {
+  "group": "E",
+  "rank": 33,
+  "source": "",
+  "name": "ted.com",
+  "url": "https://ted.com/",
+  "mode": "page",
+  "trial": "filter",
+  "note": "TED помечает выступления предметными категориями"
+ },
+ {
+  "group": "E",
+  "rank": 34,
+  "source": "",
+  "name": "illinois.edu",
+  "url": "https://citl.illinois.edu/canvas",
+  "mode": "linked",
+  "trial": "jump",
+  "note": "У курса Canvas в Illinois есть отдельные входы для старта и функций"
+ },
+ {
+  "group": "E",
+  "rank": 35,
+  "source": "",
+  "name": "unesco.org",
+  "url": "https://unesco.org/",
+  "mode": "page",
+  "trial": "-wall",
+  "note": "Глобальный выбор языков UNESCO занимает часть навигации"
+ },
+ {
+  "group": "E",
+  "rank": 36,
+  "source": "",
+  "name": "umich.edu",
+  "url": "https://umich.edu/",
+  "mode": "page",
+  "trial": "keyboard",
+  "note": "Michigan позволяет пропустить глобальное меню"
+ },
+ {
+  "group": "E",
+  "rank": 37,
+  "source": "",
+  "name": "fsu.edu",
+  "url": "https://fsu.edu/",
+  "mode": "page",
+  "trial": "-feed",
+  "note": "FSU перемежает ссылки на учёбу с анонсами мероприятий"
+ },
+ {
+  "group": "E",
+  "rank": 38,
+  "source": "",
+  "name": "code.org",
+  "url": "https://code.org/",
+  "mode": "page",
+  "trial": "sense",
+  "note": "Code.org открывает тему вопросом о пользе изучения ИИ"
+ },
+ {
+  "group": "E",
+  "rank": 39,
+  "source": "",
+  "name": "ucdavis.edu",
+  "url": "https://ucdavis.edu/",
+  "mode": "page",
+  "trial": "-wall",
+  "note": "У UC Davis многоуровневая служебная навигация предшествует чтению"
+ },
+ {
+  "group": "E",
+  "rank": 40,
+  "source": "",
+  "name": "teacherspayteachers.com",
+  "url": "https://teacherspayteachers.com/",
+  "mode": "page",
+  "trial": "pin",
+  "note": "В Teachers Pay Teachers материалы можно отложить в список"
+ },
+ {
+  "group": "E",
+  "rank": 41,
+  "source": "",
+  "name": "cuny.edu",
+  "url": "https://cuny.edu/",
+  "mode": "page",
+  "trial": "route",
+  "note": "CUNY группирует входы по текущим и будущим студентам"
+ },
+ {
+  "group": "E",
+  "rank": 42,
+  "source": "",
+  "name": "cmu.edu",
+  "url": "https://cmu.edu/",
+  "mode": "page",
+  "trial": "-art",
+  "note": "В Carnegie Mellon крупная подача исследований отделена от учебных ссылок"
+ },
+ {
+  "group": "E",
+  "rank": 43,
+  "source": "",
+  "name": "utexas.edu",
+  "url": "https://utexas.edu/",
+  "mode": "page",
+  "trial": "menu",
+  "note": "В UT Austin общая навигация отделена от ссылок для студентов"
+ },
+ {
+  "group": "E",
+  "rank": 44,
+  "source": "",
+  "name": "arizona.edu",
+  "url": "https://thinktank.arizona.edu/academic-skills/resources/learning-strategies",
+  "mode": "linked",
+  "trial": "find",
+  "note": "У Arizona есть поиск академической поддержки по курсу"
+ },
+ {
+  "group": "E",
+  "rank": 45,
+  "source": "",
+  "name": "ufl.edu",
+  "url": "https://guides.law.ufl.edu/students/study-aids/digital",
+  "mode": "linked",
+  "trial": "filter",
+  "note": "Библиотека Florida делит ресурсы на группы"
+ },
+ {
+  "group": "E",
+  "rank": 46,
+  "source": "",
+  "name": "ncsu.edu",
+  "url": "https://studentservices.ncsu.edu/academics/",
+  "mode": "linked",
+  "trial": "hint",
+  "note": "NC State выводит помощь рядом с академическими сервисами"
+ },
+ {
+  "group": "E",
+  "rank": 47,
+  "source": "",
+  "name": "washington.edu",
+  "url": "https://washington.edu/",
+  "mode": "page",
+  "trial": "route",
+  "note": "У Washington пути действующих студентов и поступающих разделены"
+ },
+ {
+  "group": "E",
+  "rank": 48,
+  "source": "",
+  "name": "vt.edu",
+  "url": "https://vt.edu/",
+  "mode": "page",
+  "trial": "find",
+  "note": "Virginia Tech разводит результаты поиска людей и новостей"
+ },
+ {
+  "group": "E",
+  "rank": 49,
+  "source": "",
+  "name": "purdue.edu",
+  "url": "https://purdue.edu/",
+  "mode": "page",
+  "trial": "step",
+  "note": "Purdue выделяет первый шаг и действие для текущего студента"
+ },
+ {
+  "group": "E",
+  "rank": 50,
+  "source": "",
+  "name": "duke.edu",
+  "url": "https://duke.edu/",
+  "mode": "page",
+  "trial": "-feed",
+  "note": "У Duke архив материалов и новости занимают отдельные блоки"
+ },
+ {
+  "group": "E",
+  "rank": 51,
+  "source": "",
+  "name": "geeksforgeeks.org",
+  "url": "https://geeksforgeeks.org/",
+  "mode": "page",
+  "trial": "warm",
+  "note": "В GeeksforGeeks рядом с темами есть практика решения задач"
+ },
+ {
+  "group": "E",
+  "rank": 52,
+  "source": "",
+  "name": "mheducation.com",
+  "url": "https://mheducation.com/",
+  "mode": "page",
+  "trial": "route",
+  "note": "McGraw Hill сначала предлагает уровень, затем предмет"
+ },
+ {
+  "group": "E",
+  "rank": 53,
+  "source": "",
+  "name": "testbook.com",
+  "url": "https://testbook.com/",
+  "mode": "page",
+  "trial": "choice",
+  "note": "Testbook разделяет экзамены и практику по целям"
+ },
+ {
+  "group": "E",
+  "rank": 54,
+  "source": "",
+  "name": "ucl.ac.uk",
+  "url": "https://ucl.ac.uk/",
+  "mode": "page",
+  "trial": "step",
+  "note": "UCL предлагает выбрать следующий уровень обучения"
+ },
+ {
+  "group": "E",
+  "rank": 55,
+  "source": "",
+  "name": "utah.edu",
+  "url": "https://utah.edu/",
+  "mode": "page",
+  "trial": "menu",
+  "note": "В Utah основное меню отделено от навигации поступающих"
+ },
+ {
+  "group": "E",
+  "rank": 56,
+  "source": "",
+  "name": "meb.gov.tr",
+  "url": "https://meb.gov.tr/",
+  "mode": "page",
+  "trial": "-wall",
+  "note": "У MEB рядом много входов в самостоятельные сервисы"
+ },
+ {
+  "group": "E",
+  "rank": 57,
+  "source": "",
+  "name": "monash.edu",
+  "url": "https://monash.edu/",
+  "mode": "page",
+  "trial": "route",
+  "note": "Monash отделяет учебные возможности от исследований"
+ },
+ {
+  "group": "E",
+  "rank": 58,
+  "source": "",
+  "name": "pitt.edu",
+  "url": "https://pitt.edu/",
+  "mode": "page",
+  "trial": "-promo",
+  "note": "Pittsburgh ведёт от историй к кампании поддержки университета"
+ },
+ {
+  "group": "E",
+  "rank": 59,
+  "source": "",
+  "name": "ethz.ch",
+  "url": "https://ethz.ch/",
+  "mode": "page",
+  "trial": "keyboard",
+  "note": "ETH Zürich выделяет ссылки на поиск и содержание"
+ },
+ {
+  "group": "E",
+  "rank": 60,
+  "source": "",
+  "name": "starfall.com",
+  "url": "https://starfall.com/",
+  "mode": "page",
+  "trial": "menu",
+  "note": "Starfall разделяет учебные уровни и служебные действия"
+ },
+ {
+  "group": "E",
+  "rank": 61,
+  "source": "",
+  "name": "rwth-aachen.de",
+  "url": "https://blog.rwth-aachen.de/itc/en/2025/02/03/basics-an-der-rwth-rwthmoodle/",
+  "mode": "linked",
+  "trial": "details",
+  "note": "Обзор RWTHmoodle построен как ответы на вводные вопросы"
+ },
+ {
+  "group": "E",
+  "rank": 62,
+  "source": "",
+  "name": "upenn.edu",
+  "url": "https://upenn.edu/",
+  "mode": "page",
+  "trial": "-feed",
+  "note": "Penn начинает с редакционных материалов по дисциплинам"
+ },
+ {
+  "group": "E",
+  "rank": 63,
+  "source": "",
+  "name": "usc.edu",
+  "url": "https://usc.edu/",
+  "mode": "page",
+  "trial": "find",
+  "note": "USC показывает подсказки для поиска"
+ },
+ {
+  "group": "E",
+  "rank": 64,
+  "source": "",
+  "name": "virginia.edu",
+  "url": "https://canvas.virginia.edu/students-getting-started",
+  "mode": "linked",
+  "trial": "return",
+  "note": "В UVACanvas начало работы отделено от интегрированных инструментов"
+ },
+ {
+  "group": "E",
+  "rank": 65,
+  "source": "",
+  "name": "ucsd.edu",
+  "url": "https://ucsd.edu/",
+  "mode": "page",
+  "trial": "-art",
+  "note": "UC San Diego выводит несколько историй подряд перед справочными блоками"
+ },
+ {
+  "group": "E",
+  "rank": 66,
+  "source": "",
+  "name": "unimelb.edu.au",
+  "url": "https://study.unimelb.edu.au/connect-with-us/view-our-brochures",
+  "mode": "linked",
+  "trial": "filter",
+  "note": "Melbourne предлагает отдельные версии учебных материалов по предметам"
+ },
+ {
+  "group": "E",
+  "rank": 67,
+  "source": "",
+  "name": "proquest.com",
+  "url": "https://about.proquest.com/en/products-services/proquest-one-education/",
+  "mode": "linked",
+  "trial": "-wall",
+  "note": "Сервисная шапка ProQuest включает много групп и языков"
+ },
+ {
+  "group": "E",
+  "rank": 68,
+  "source": "",
+  "name": "uwaterloo.ca",
+  "url": "https://uwaterloo.ca/",
+  "mode": "page",
+  "trial": "jump",
+  "note": "У Waterloo есть переход к нужной зоне страницы"
+ },
+ {
+  "group": "E",
+  "rank": 69,
+  "source": "",
+  "name": "usp.br",
+  "url": "https://usp.br/",
+  "mode": "page",
+  "trial": "sense",
+  "note": "USP разделяет цель, миссию и способы достижения"
+ },
+ {
+  "group": "E",
+  "rank": 70,
+  "source": "",
+  "name": "uchicago.edu",
+  "url": "https://guides.lib.uchicago.edu/orientation/textbooks",
+  "mode": "linked",
+  "trial": "find",
+  "note": "Chicago разводит каталоги и материалы конкретного курса"
+ },
+ {
+  "group": "E",
+  "rank": 71,
+  "source": "",
+  "name": "bu.edu",
+  "url": "https://bu.edu/",
+  "mode": "page",
+  "trial": "-feed",
+  "note": "У Boston University новостная история соседствует со входами к предметам"
+ },
+ {
+  "group": "E",
+  "rank": 72,
+  "source": "",
+  "name": "pearson.com",
+  "url": "https://pearson.com/",
+  "mode": "page",
+  "trial": "step",
+  "note": "Pearson отделяет начало работы от обзора вариантов"
+ },
+ {
+  "group": "E",
+  "rank": 73,
+  "source": "",
+  "name": "mcgill.ca",
+  "url": "https://mcgill.ca/",
+  "mode": "page",
+  "trial": "find",
+  "note": "McGill даёт прямой путь к поиску программы"
+ },
+ {
+  "group": "E",
+  "rank": 74,
+  "source": "",
+  "name": "cam.ac.uk",
+  "url": "https://www.haddon.lib.cam.ac.uk/study-skills-0/study-skills-resources",
+  "mode": "linked",
+  "trial": "details",
+  "note": "Библиотека Cambridge группирует справку по использованию ресурсов"
+ },
+ {
+  "group": "E",
+  "rank": 75,
+  "source": "",
+  "name": "typing.com",
+  "url": "https://typing.com/",
+  "mode": "page",
+  "trial": "return",
+  "note": "Typing предлагает вернуться к занятиям"
+ },
+ {
+  "group": "E",
+  "rank": 76,
+  "source": "",
+  "name": "blooket.com",
+  "url": "https://blooket.com/",
+  "mode": "page",
+  "trial": "choice",
+  "note": "Blooket разделяет создание и запуск игрового задания"
+ },
+ {
+  "group": "E",
+  "rank": 77,
+  "source": "",
+  "name": "medscape.com",
+  "url": "https://help.medscape.com/hc/en-us/articles/55757095985044-I-heard-that-Medscape-is-free-Is-that-true",
+  "mode": "linked",
+  "trial": "hint",
+  "note": "Справка Medscape предлагает другие статьи по тому же вопросу"
+ },
+ {
+  "group": "E",
+  "rank": 78,
+  "source": "",
+  "name": "turnitin.com",
+  "url": "https://guides.turnitin.com/hc/en-us/articles/24008452116749-Welcome-to-Turnitin-Guides",
+  "mode": "linked",
+  "trial": "route",
+  "note": "Turnitin выводит отдельный путь для студента и отправки работы"
+ },
+ {
+  "group": "E",
+  "rank": 79,
+  "source": "",
+  "name": "unam.mx",
+  "url": "https://mooc.unam.mx/",
+  "mode": "linked",
+  "trial": "filter",
+  "note": "MOOC UNAM отделяет весь каталог от свежих курсов"
+ },
+ {
+  "group": "E",
+  "rank": 80,
+  "source": "",
+  "name": "preply.com",
+  "url": "https://preply.com/",
+  "mode": "page",
+  "trial": "progress",
+  "note": "Preply связывает занятия с отслеживанием прогресса"
+ },
+ {
+  "group": "E",
+  "rank": 81,
+  "source": "",
+  "name": "univie.ac.at",
+  "url": "https://univie.ac.at/",
+  "mode": "page",
+  "trial": "keyboard",
+  "note": "Венский университет предлагает прямые переходы к содержанию и поиску"
+ },
+ {
+  "group": "E",
+  "rank": 82,
+  "source": "",
+  "name": "sfu.ca",
+  "url": "https://sfu.ca/",
+  "mode": "page",
+  "trial": "menu",
+  "note": "У SFU есть быстрые входы по типу посетителя"
+ },
+ {
+  "group": "E",
+  "rank": 83,
+  "source": "",
+  "name": "jhu.edu",
+  "url": "https://jhu.edu/",
+  "mode": "page",
+  "trial": "route",
+  "note": "Johns Hopkins группирует возможности обучения и исследования"
+ },
+ {
+  "group": "E",
+  "rank": 84,
+  "source": "",
+  "name": "rochester.edu",
+  "url": "https://rochester.edu/",
+  "mode": "page",
+  "trial": "sense",
+  "note": "Rochester начинает выбор материала с исследовательского вопроса"
+ },
+ {
+  "group": "E",
+  "rank": 85,
+  "source": "",
+  "name": "rutgers.edu",
+  "url": "https://rutgers.edu/",
+  "mode": "page",
+  "trial": "-art",
+  "note": "Rutgers строит главный экран вокруг одного избранного материала"
+ },
+ {
+  "group": "E",
+  "rank": 86,
+  "source": "",
+  "name": "blackboard.com",
+  "url": "https://blackboard.com/",
+  "mode": "page",
+  "trial": "hint",
+  "note": "Blackboard выделяет поддержку учащихся"
+ },
+ {
+  "group": "E",
+  "rank": 87,
+  "source": "",
+  "name": "unsw.edu.au",
+  "url": "https://unsw.edu.au/",
+  "mode": "page",
+  "trial": "step",
+  "note": "UNSW предлагает сначала найти программу, затем перейти к началу"
+ },
+ {
+  "group": "E",
+  "rank": 88,
+  "source": "",
+  "name": "britishcouncil.org",
+  "url": "https://learnenglish.britishcouncil.org/skills/reading",
+  "mode": "linked",
+  "trial": "pin",
+  "note": "British Council позволяет выбрать уровень и добавить материал в избранное"
+ },
+ {
+  "group": "E",
+  "rank": 89,
+  "source": "",
+  "name": "desmos.com",
+  "url": "https://help.desmos.com/hc/en-us/articles/4410614482061-Desmos-Professional-Development",
+  "mode": "linked",
+  "trial": "choice",
+  "note": "Desmos отделяет самостоятельный темп от занятий с преподавателем"
+ },
+ {
+  "group": "E",
+  "rank": 90,
+  "source": "",
+  "name": "northwestern.edu",
+  "url": "https://northwestern.edu/",
+  "mode": "page",
+  "trial": "-feed",
+  "note": "У Northwestern стартовая подборка выводит новости университета"
+ },
+ {
+  "group": "E",
+  "rank": 91,
+  "source": "",
+  "name": "cuni.cz",
+  "url": "https://cuni.cz/",
+  "mode": "page",
+  "trial": "route",
+  "note": "У Карлова университета разделы о вузе раскрываются в подрубрики"
+ },
+ {
+  "group": "E",
+  "rank": 92,
+  "source": "",
+  "name": "princeton.edu",
+  "url": "https://princeton.edu/",
+  "mode": "page",
+  "trial": "-art",
+  "note": "В Princeton редакционные истории сопровождаются видео"
+ },
+ {
+  "group": "E",
+  "rank": 93,
+  "source": "",
+  "name": "tum.de",
+  "url": "https://tum.de/",
+  "mode": "page",
+  "trial": "return",
+  "note": "TUM предлагает перейти к подходящей версии страницы"
+ },
+ {
+  "group": "E",
+  "rank": 94,
+  "source": "",
+  "name": "muni.cz",
+  "url": "https://muni.cz/",
+  "mode": "page",
+  "trial": "keyboard",
+  "note": "Университет Масарика даёт пропуск к поиску и основному тексту"
+ },
+ {
+  "group": "E",
+  "rank": 95,
+  "source": "",
+  "name": "tufts.edu",
+  "url": "https://tufts.edu/",
+  "mode": "page",
+  "trial": "step",
+  "note": "У Tufts явные глаголы для перехода к учёбе и исследованиям"
+ },
+ {
+  "group": "E",
+  "rank": 96,
+  "source": "",
+  "name": "247sports.com",
+  "url": "https://247sports.com/",
+  "mode": "page",
+  "trial": "-feed",
+  "note": "В классификатор попал спортивный портал 247Sports с лентой и быстрыми ссылками"
+ },
+ {
+  "group": "E",
+  "rank": 97,
+  "source": "",
+  "name": "gla.ac.uk",
+  "url": "https://gla.ac.uk/",
+  "mode": "page",
+  "trial": "find",
+  "note": "Glasgow даёт алфавитный вход в предметы"
+ },
+ {
+  "group": "E",
+  "rank": 98,
+  "source": "",
+  "name": "parentsquare.com",
+  "url": "https://parentsquare.com/",
+  "mode": "page",
+  "trial": "share",
+  "note": "ParentSquare выделяет взаимодействие семьи и школы"
+ },
+ {
+  "group": "E",
+  "rank": 99,
+  "source": "",
+  "name": "amplify.com",
+  "url": "https://amplify.com/",
+  "mode": "page",
+  "trial": "warm",
+  "note": "Amplify открывает пробные уроки из каталога программ"
+ },
+ {
+  "group": "E",
+  "rank": 100,
+  "source": "",
+  "name": "ucsb.edu",
+  "url": "https://clas.sa.ucsb.edu/resources-faculty-staff/digital-resources",
+  "mode": "linked",
+  "trial": "filter",
+  "note": "UCSB разделяет цифровые материалы по учебным навыкам"
+ },
+ {
+  "group": "A",
+  "rank": 1,
+  "source": "aa",
+  "name": "Liquid Glass Is Cracked, and Usability Suffers in iOS 26",
+  "url": "https://nngroup.com/articles/liquid-glass/",
+  "mode": "page",
+  "trial": "read",
+  "note": "Эффекты стекла в iOS усложняют чтение контента на переменном фоне"
+ },
+ {
+  "group": "A",
+  "rank": 2,
+  "source": "aa",
+  "name": "The UX Reckoning: Prepare for 2025 and Beyond",
+  "url": "https://www.nngroup.com/articles/ux-reset-2025/",
+  "mode": "page",
+  "trial": "step",
+  "note": "В обзоре UX предлагается оценивать пользу действия для пользователя"
+ },
+ {
+  "group": "A",
+  "rank": 3,
+  "source": "aa",
+  "name": "UX Is Dead, Long Live UX",
+  "url": "https://www.nngroup.com/articles/long-live-ux/",
+  "mode": "page",
+  "trial": "return",
+  "note": "Результат опыта складывается из нескольких визитов и переходов"
+ },
+ {
+  "group": "A",
+  "rank": 4,
+  "source": "aa",
+  "name": "The Return of the UX Generalist",
+  "url": "https://www.nngroup.com/articles/return-ux-generalist/",
+  "mode": "page",
+  "trial": "route",
+  "note": "Автор связывает работу специалиста с переходами между дисциплинами"
+ },
+ {
+  "group": "A",
+  "rank": 5,
+  "source": "aa",
+  "name": "Redefine Your Design Skills to Prepare for AI",
+  "url": "https://www.nngroup.com/articles/prepare-for-ai/",
+  "mode": "page",
+  "trial": "sense",
+  "note": "Полезность инструмента определяется задачей и контекстом"
+ },
+ {
+  "group": "A",
+  "rank": 6,
+  "source": "aa",
+  "name": "How AI Is Changing Search Behaviors",
+  "url": "https://www.nngroup.com/articles/ai-changing-search-behaviors/",
+  "mode": "page",
+  "trial": "find",
+  "note": "При появлении ИИ сохраняется привычный сценарий поиска"
+ },
+ {
+  "group": "A",
+  "rank": 7,
+  "source": "aa",
+  "name": "Button States: Communicate Interaction",
+  "url": "https://www.nngroup.com/articles/button-states-communicate-interaction/",
+  "mode": "page",
+  "trial": "feedback",
+  "note": "Материал различает доступное, наведённое, выбранное и другие состояния кнопок"
+ },
+ {
+  "group": "A",
+  "rank": 8,
+  "source": "aa",
+  "name": "The Hamburger-Menu Icon Today: Is it Recognizable?",
+  "url": "https://www.nngroup.com/articles/hamburger-menu-icon-recognizability/",
+  "mode": "page",
+  "trial": "menu",
+  "note": "Узнаваемый значок меню всё равно может скрыть нужный путь"
+ },
+ {
+  "group": "A",
+  "rank": 9,
+  "source": "aa",
+  "name": "Neobrutalism: Definition and Best Practices",
+  "url": "https://www.nngroup.com/articles/neobrutalism/",
+  "mode": "page",
+  "trial": "-art",
+  "note": "У необрутализма акцентная графика может конкурировать с чтением"
+ },
+ {
+  "group": "A",
+  "rank": 10,
+  "source": "aa",
+  "name": "How Service Design Will Evolve with AI Agents",
+  "url": "https://www.nngroup.com/articles/service-design-evolve-ai-agents/",
+  "mode": "page",
+  "trial": "share",
+  "note": "Передача задачи агенту требует понятных границ участия"
+ },
+ {
+  "group": "A",
+  "rank": 1,
+  "source": "ac",
+  "name": "Hello AI Agents: Goodbye UI Design RIP Accessibility",
+  "url": "https://www.uxtigers.com/post/ai-agents",
+  "mode": "page",
+  "trial": "keyboard",
+  "note": "При автоматизации особенно важно сохранить альтернативный способ управления"
+ },
+ {
+  "group": "A",
+  "rank": 2,
+  "source": "ac",
+  "name": "No More User Interface?",
+  "url": "https://www.uxtigers.com/post/no-more-ui",
+  "mode": "page",
+  "trial": "focus",
+  "note": "Разбор интерфейсов без экранных подсказок ставит вопрос о видимости управления"
+ },
+ {
+  "group": "A",
+  "rank": 3,
+  "source": "ac",
+  "name": "Use the AI Transition Period to Transition Your Career",
+  "url": "https://www.uxtigers.com/post/ai-transition-career-transition",
+  "mode": "page",
+  "trial": "step",
+  "note": "Автор разбирает переход к новым навыкам через последовательные действия"
+ },
+ {
+  "group": "A",
+  "rank": 4,
+  "source": "ac",
+  "name": "Vibe Coding and Vibe Design",
+  "url": "https://www.uxtigers.com/post/vibe-coding-vibe-design",
+  "mode": "page",
+  "trial": "choice",
+  "note": "Быстрое прототипирование позволяет сопоставить разные варианты одной задачи"
+ },
+ {
+  "group": "A",
+  "rank": 5,
+  "source": "ac",
+  "name": "Future is Lean, Mean, and Scary for UX Agencies",
+  "url": "https://www.uxtigers.com/post/ux-agency-future",
+  "mode": "page",
+  "trial": "-wall",
+  "note": "Изменение структуры агентств само по себе не даёт нового учебного сценария"
+ },
+ {
+  "group": "A",
+  "rank": 6,
+  "source": "ac",
+  "name": "Generative UI from Gemini 3 Pro",
+  "url": "https://www.uxtigers.com/post/generative-ui-google",
+  "mode": "page",
+  "trial": "cycle",
+  "note": "В примерах генеративного интерфейса статичное объяснение заменяется инструментом"
+ },
+ {
+  "group": "A",
+  "rank": 7,
+  "source": "ac",
+  "name": "The 10 Usability Heuristics in Cartoons",
+  "url": "https://www.uxtigers.com/post/heuristics-cartoons",
+  "mode": "page",
+  "trial": "retry",
+  "note": "Эвристики на иллюстрациях показывают, как дать шанс исправить ошибку"
+ },
+ {
+  "group": "A",
+  "rank": 8,
+  "source": "ac",
+  "name": "GEO Guidelines: How to Get Quoted by AI Through Generative Engine Optimization",
+  "url": "https://www.uxtigers.com/post/geo-guidelines",
+  "mode": "page",
+  "trial": "details",
+  "note": "Находимость объяснения зависит от явного названия и структуры"
+ },
+ {
+  "group": "A",
+  "rank": 9,
+  "source": "ac",
+  "name": "Prompt Augmentation: UX Design Patterns for Better AI Prompting",
+  "url": "https://www.uxtigers.com/post/prompt-augmentation",
+  "mode": "page",
+  "trial": "share",
+  "note": "Образцы формулировок помогают выразить вопрос точнее"
+ },
+ {
+  "group": "A",
+  "rank": 10,
+  "source": "ac",
+  "name": "Top 10 UI Annoyances",
+  "url": "https://www.uxtigers.com/post/ui-annoyances",
+  "mode": "page",
+  "trial": "return",
+  "note": "Разбор повседневных помех показывает цену лишнего повторного ввода"
+ },
+ {
+  "group": "A",
+  "rank": 1,
+  "source": "ab",
+  "name": "State of UX 2026: Design Deeper to Differentiate",
+  "url": "https://www.nngroup.com/articles/state-of-ux-2026/",
+  "mode": "page",
+  "trial": "sense",
+  "note": "Отличительное качество продукта зависит от глубины решения реальной задачи"
+ },
+ {
+  "group": "A",
+  "rank": 2,
+  "source": "ab",
+  "name": "Design Process Isn’t Dead, It’s Compressed",
+  "url": "https://www.nngroup.com/articles/design-process-isnt-dead/",
+  "mode": "page",
+  "trial": "warm",
+  "note": "Короткий цикл исполнения сохраняет отдельный этап оценки"
+ },
+ {
+  "group": "A",
+  "rank": 3,
+  "source": "ab",
+  "name": "UX-Context Design: Using UX Knowledge to Inform AI-Generated Design",
+  "url": "https://www.nngroup.com/articles/ux-context-design/",
+  "mode": "page",
+  "trial": "filter",
+  "note": "Контекст задачи определяет, какая информация действительно нужна"
+ },
+ {
+  "group": "A",
+  "rank": 4,
+  "source": "ab",
+  "name": "AI in UX: Work Is Faster, But Practitioners Have Mixed Feelings",
+  "url": "https://www.nngroup.com/articles/ai-in-ux-survey-26/",
+  "mode": "page",
+  "trial": "share",
+  "note": "Опрос отмечает ненадёжность результатов при автоматизации работы"
+ },
+ {
+  "group": "A",
+  "rank": 5,
+  "source": "ab",
+  "name": "The Four Design Jobs AI Created (So Far)",
+  "url": "https://www.nngroup.com/articles/design-jobs-ai-created/",
+  "mode": "page",
+  "trial": "-wall",
+  "note": "Разделение ролей команды само по себе не требует выбора роли ученика"
+ },
+ {
+  "group": "A",
+  "rank": 6,
+  "source": "ab",
+  "name": "10 Guidelines for Designing Your Site’s AI Chatbots",
+  "url": "https://www.nngroup.com/articles/ai-chatbots-design-guidelines/",
+  "mode": "page",
+  "trial": "hint",
+  "note": "Встроенная помощь должна объяснять доступные действия в момент запроса"
+ },
+ {
+  "group": "A",
+  "rank": 7,
+  "source": "ab",
+  "name": "Experience Design: Dropping the “User” from “User Experience”",
+  "url": "https://www.nngroup.com/articles/ux-vs-experience-design/",
+  "mode": "page",
+  "trial": "share",
+  "note": "При передаче задачи системе важны исходные данные и границы операции"
+ },
+ {
+  "group": "A",
+  "rank": 8,
+  "source": "ab",
+  "name": "The Custodial Era of UX: Cleaning Up After AI",
+  "url": "https://www.nngroup.com/articles/ai-ux-debt/",
+  "mode": "page",
+  "trial": "repeat",
+  "note": "Рост числа функций требует выявлять и устранять накопленные проблемы"
+ },
+ {
+  "group": "A",
+  "rank": 9,
+  "source": "ab",
+  "name": "Synthetic Users vs. Human Respondents: Same Conclusion, Less Variation",
+  "url": "https://www.nngroup.com/articles/synthetic-users-vs-human-respondents/",
+  "mode": "page",
+  "trial": "field",
+  "note": "В синтетических ответах разнообразие меньше, чем у реальных участников"
+ },
+ {
+  "group": "A",
+  "rank": 10,
+  "source": "ab",
+  "name": "Humanizing AI Is a Trap",
+  "url": "https://www.nngroup.com/articles/humanizing-ai/",
+  "mode": "page",
+  "trial": "retry",
+  "note": "Нейтральная обратная связь удерживает внимание на действии вместо образа бота"
+ },
+ {
+  "group": "A",
+  "rank": 2,
+  "source": "ad",
+  "name": "Tinder’s first rebrand in nearly a decade channels the voice of a dating columnist",
+  "url": "https://www.itsnicethat.com/features/porto-rocha-tinder-rebrand-graphic-design-spotlight-140726",
+  "mode": "page",
+  "trial": "sense",
+  "note": "Голос нового оформления Tinder задаётся знакомой разговорной интонацией"
+ },
+ {
+  "group": "A",
+  "rank": 3,
+  "source": "ad",
+  "name": "David Rudnick on the “borderline impossible” process of designing a bespoke blackletter typeface for Arsenal",
+  "url": "https://www.itsnicethat.com/features/david-rudnick-johnnie-campbell-arsenal-rocastle-typeface-graphic-design-spotlight-121026",
+  "mode": "page",
+  "trial": "read",
+  "note": "Для шрифта Arsenal разработаны разные насыщенности одной гарнитуры"
+ },
+ {
+  "group": "A",
+  "rank": 10,
+  "source": "ad",
+  "name": "A new leaf: an exclusive look inside The New York Times Magazine redesign",
+  "url": "https://www.itsnicethat.com/features/gail-bichler-the-new-york-times-magazine-redesign-publication-spotlight-080426",
+  "mode": "page",
+  "trial": "jump",
+  "note": "В редизайне журнала NYT используются узнаваемые уровни редакционного текста"
+ },
+ {
+  "group": "A",
+  "rank": 13,
+  "source": "ad",
+  "name": "From Olivetti to Instagram: a short history of modern brand design",
+  "url": "https://www.itsnicethat.com/features/katharina-sussek-jens-muller-the-elements-of-brand-design-taschen-publication-graphic-design-spotlight-170626",
+  "mode": "page",
+  "trial": "feedback",
+  "note": "История айдентики показывает роль повторяемых графических знаков"
+ },
+ {
+  "group": "A",
+  "rank": 17,
+  "source": "ad",
+  "name": "“Designing a good poster is a dark art” – highlights from this year’s INTL poster competition",
+  "url": "https://www.itsnicethat.com/features/intl-poster-competition-graphic-design-spotlight-021126",
+  "mode": "page",
+  "trial": "-art",
+  "note": "У плаката и учебного экрана разные требования к визуальному акценту"
+ },
+ {
+  "group": "A",
+  "rank": 21,
+  "source": "ad",
+  "name": "A 50-year goldmine of design: AIGA New York unveils its poster archive to the public",
+  "url": "https://www.itsnicethat.com/features/aiga-new-york-poster-archive-graphic-design-spotlight-030326",
+  "mode": "page",
+  "trial": "pin",
+  "note": "Плакатный архив AIGA организует повторный доступ к сохранённым материалам"
+ },
+ {
+  "group": "A",
+  "rank": 22,
+  "source": "ad",
+  "name": "“What aesthetic is this?” Elizabeth Goodspeed on the push to categorise visual culture",
+  "url": "https://www.itsnicethat.com/articles/elizabeth-goodspeed-whats-in-a-name-categorising-aesthetics-creative-industry-190526",
+  "mode": "page",
+  "trial": "filter",
+  "note": "Критика формальных эстетических ярлыков напоминает о выборе понятных категорий"
+ },
+ {
+  "group": "A",
+  "rank": 25,
+  "source": "ad",
+  "name": "Mona Chalabi’s illustrated book about wealth inequality will make you talk to your friends about money",
+  "url": "https://www.itsnicethat.com/features/mona-chalabi-ten-lives-illustration-spotlight-091126",
+  "mode": "page",
+  "trial": "cycle",
+  "note": "Мона Чалаби переводит абстрактные числа в сопоставимые ситуации"
+ },
+ {
+  "group": "A",
+  "rank": 37,
+  "source": "ad",
+  "name": "How can tech serve us better? Insights explores in new report, Good Screens",
+  "url": "https://www.itsnicethat.com/features/good-screens-report-its-nice-that-insights-120826",
+  "mode": "page",
+  "trial": "focus",
+  "note": "Исследование Good Screens ставит в центр осознанное взаимодействие с экраном"
+ },
+ {
+  "group": "A",
+  "rank": 43,
+  "source": "ad",
+  "name": "POV: What worked last time is the enemy of what works next",
+  "url": "https://www.itsnicethat.com/articles/pov-what-worked-last-time-is-the-enemy-of-what-works-next-creative-industry-110226",
+  "mode": "page",
+  "trial": "choice",
+  "note": "Статья о повторении прошлых решений предлагает проверять альтернативы"
+ },
+ {
+  "group": "T",
+  "rank": 1,
+  "source": "",
+  "name": "Apple",
+  "url": "https://support.apple.com/",
+  "mode": "page",
+  "trial": "find",
+  "note": "Apple Support сочетает поиск с перечнем устройств"
+ },
+ {
+  "group": "T",
+  "rank": 2,
+  "source": "",
+  "name": "Alphabet (Google)",
+  "url": "https://support.google.com/",
+  "mode": "page",
+  "trial": "route",
+  "note": "Google Help группирует продуктовые входы по задачам и аудиториям"
+ },
+ {
+  "group": "T",
+  "rank": 3,
+  "source": "",
+  "name": "Microsoft",
+  "url": "https://support.microsoft.com/",
+  "mode": "page",
+  "trial": "jump",
+  "note": "Microsoft Support выделяет частые действия отдельно от списка продуктов"
+ },
+ {
+  "group": "T",
+  "rank": 4,
+  "source": "",
+  "name": "NVIDIA",
+  "url": "https://docs.nvidia.com/",
+  "mode": "page",
+  "trial": "filter",
+  "note": "NVIDIA Docs даёт несколько входов по областям применения"
+ },
+ {
+  "group": "T",
+  "rank": 5,
+  "source": "",
+  "name": "Amazon",
+  "url": "https://docs.aws.amazon.com/",
+  "mode": "page",
+  "trial": "pin",
+  "note": "AWS Docs выделяет востребованные инструменты и материалы"
+ },
+ {
+  "group": "T",
+  "rank": 6,
+  "source": "",
+  "name": "SpaceX",
+  "url": "https://apps.apple.com/us/app/starlink/id1537177988",
+  "mode": "store",
+  "trial": "step",
+  "note": "Starlink описывает последовательность от проверки места до подключения"
+ },
+ {
+  "group": "T",
+  "rank": 7,
+  "source": "",
+  "name": "Anthropic",
+  "url": "https://docs.anthropic.com/",
+  "mode": "page",
+  "trial": "jump",
+  "note": "В документации Claude вводный раздел отделён от справочника API"
+ },
+ {
+  "group": "T",
+  "rank": 8,
+  "source": "",
+  "name": "Broadcom",
+  "url": "https://www.broadcom.com/support",
+  "mode": "linked",
+  "trial": "hint",
+  "note": "Broadcom разводит портал поддержки и документацию"
+ },
+ {
+  "group": "T",
+  "rank": 9,
+  "source": "",
+  "name": "Meta Platforms (Facebook)",
+  "url": "https://www.meta.com/help/",
+  "mode": "linked",
+  "trial": "route",
+  "note": "У Meta Help выбор продукта предшествует конкретному вопросу"
+ },
+ {
+  "group": "T",
+  "rank": 10,
+  "source": "",
+  "name": "TSMC",
+  "url": "https://tsmc.com/english",
+  "mode": "page",
+  "trial": "details",
+  "note": "TSMC использует повторяемые обзоры внутри технологических категорий"
+ },
+ {
+  "group": "T",
+  "rank": 11,
+  "source": "",
+  "name": "Tesla",
+  "url": "https://www.tesla.com/ownersmanual/model3/en_gb/GUID-518C51C1-E9AC-4A68-AE12-07F4FF8C881E.html",
+  "mode": "linked",
+  "trial": "pin",
+  "note": "Руководство Tesla показывает настройку панели часто используемых приложений"
+ },
+ {
+  "group": "T",
+  "rank": 12,
+  "source": "",
+  "name": "Samsung",
+  "url": "https://samsung.com/us/support",
+  "mode": "page",
+  "trial": "find",
+  "note": "В Samsung есть подсказки, популярные запросы и пустая выдача"
+ },
+ {
+  "group": "T",
+  "rank": 13,
+  "source": "",
+  "name": "Micron Technology",
+  "url": "https://micron.com/",
+  "mode": "page",
+  "trial": "-wall",
+  "note": "У Micron отдельные группы для продуктов, рынков и авторизации"
+ },
+ {
+  "group": "T",
+  "rank": 14,
+  "source": "",
+  "name": "AMD",
+  "url": "https://www.amd.com/en/developer/browse-by-resource-type/documentation.html",
+  "mode": "linked",
+  "trial": "filter",
+  "note": "AMD группирует документацию по продуктовым семействам"
+ },
+ {
+  "group": "T",
+  "rank": 15,
+  "source": "",
+  "name": "SK Hynix",
+  "url": "https://skhynix.com/",
+  "mode": "page",
+  "trial": "-feed",
+  "note": "У SK Hynix новости и корпоративные разделы соседствуют с информацией о продуктах"
+ },
+ {
+  "group": "T",
+  "rank": 16,
+  "source": "",
+  "name": "Cisco",
+  "url": "https://cisco.com/c/en/us/support/index.html",
+  "mode": "page",
+  "trial": "find",
+  "note": "У Cisco поддержка организована по продуктам и способам поиска"
+ },
+ {
+  "group": "T",
+  "rank": 17,
+  "source": "",
+  "name": "ASML",
+  "url": "https://www.asml.com/en/products/customer-support",
+  "mode": "linked",
+  "trial": "hint",
+  "note": "ASML выделяет помощь и варианты обслуживания"
+ },
+ {
+  "group": "T",
+  "rank": 18,
+  "source": "",
+  "name": "Palantir",
+  "url": "https://palantir.com/docs",
+  "mode": "page",
+  "trial": "jump",
+  "note": "Справочник Palantir отделён от вводных материалов для разработчиков"
+ },
+ {
+  "group": "T",
+  "rank": 19,
+  "source": "",
+  "name": "Tencent",
+  "url": "https://docs.ardot.tencent.com/en/get-started.html",
+  "mode": "linked",
+  "trial": "step",
+  "note": "Руководство Tencent Ardot ведёт от введения к импорту и работе со слоями"
+ },
+ {
+  "group": "T",
+  "rank": 20,
+  "source": "",
+  "name": "Palo Alto Networks",
+  "url": "https://docs.paloaltonetworks.com/",
+  "mode": "page",
+  "trial": "route",
+  "note": "У Palo Alto Networks обзор платформ связывает справочные разделы"
+ },
+ {
+  "group": "T",
+  "rank": 21,
+  "source": "",
+  "name": "CXMT",
+  "url": "https://www.cxmt.com/en/about.html",
+  "mode": "linked",
+  "trial": "-wall",
+  "note": "У CXMT каталог компании, история и команда занимают несколько уровней"
+ },
+ {
+  "group": "T",
+  "rank": 22,
+  "source": "",
+  "name": "Oracle",
+  "url": "https://docs.oracle.com/en/cloud/customer-success/ai-success-navigator/navigator-user-guide/getting-started-oracle.html",
+  "mode": "linked",
+  "trial": "step",
+  "note": "В вводной документации Oracle есть явная пара предыдущего и следующего шагов"
+ },
+ {
+  "group": "T",
+  "rank": 23,
+  "source": "",
+  "name": "Intel",
+  "url": "https://intel.com/content/www/us/en/support.html",
+  "mode": "page",
+  "trial": "filter",
+  "note": "Intel Support отделяет популярные продукты от полного перечня"
+ },
+ {
+  "group": "T",
+  "rank": 24,
+  "source": "",
+  "name": "Arista Networks",
+  "url": "https://www.arista.com/en/support",
+  "mode": "linked",
+  "trial": "repeat",
+  "note": "У Arista отдельно выделено управление обращениями"
+ },
+ {
+  "group": "T",
+  "rank": 25,
+  "source": "",
+  "name": "Netflix",
+  "url": "https://help.netflix.com/",
+  "mode": "page",
+  "trial": "hint",
+  "note": "Netflix связывает поиск поддержки с быстрыми ссылками и обращением за помощью"
+ },
+ {
+  "group": "T",
+  "rank": 26,
+  "source": "",
+  "name": "IBM",
+  "url": "https://carbondesignsystem.com/",
+  "mode": "page",
+  "trial": "feedback",
+  "note": "Carbon объединяет компоненты и единый язык состояний"
+ },
+ {
+  "group": "T",
+  "rank": 27,
+  "source": "",
+  "name": "Texas Instruments",
+  "url": "https://ti.com/",
+  "mode": "page",
+  "trial": "sense",
+  "note": "Texas Instruments группирует выбор по применению в отраслях"
+ },
+ {
+  "group": "T",
+  "rank": 28,
+  "source": "",
+  "name": "CrowdStrike",
+  "url": "https://www.crowdstrike.com/en-gb/products/faq/",
+  "mode": "linked",
+  "trial": "details",
+  "note": "CrowdStrike оформляет ответы о внедрении в виде списка вопросов"
+ },
+ {
+  "group": "T",
+  "rank": 29,
+  "source": "",
+  "name": "SAP",
+  "url": "https://www.sap.com/products/technology-platform/fiori.html",
+  "mode": "linked",
+  "trial": "focus",
+  "note": "Fiori связывает интерфейс с конкретной рабочей задачей"
+ },
+ {
+  "group": "T",
+  "rank": 30,
+  "source": "",
+  "name": "Applied Materials",
+  "url": "https://appliedmaterials.com/",
+  "mode": "page",
+  "trial": "-feed",
+  "note": "Applied Materials выносит популярные темы до основного содержания"
+ },
+ {
+  "group": "T",
+  "rank": 31,
+  "source": "",
+  "name": "Shopify",
+  "url": "https://help.shopify.com/",
+  "mode": "page",
+  "trial": "route",
+  "note": "В Shopify Help вводное руководство встроено в иерархию тем"
+ },
+ {
+  "group": "T",
+  "rank": 32,
+  "source": "",
+  "name": "Dell",
+  "url": "https://www.dell.com/support/contents/en-us/category/product-support/self-support-knowledgebase/getting-started",
+  "mode": "linked",
+  "trial": "step",
+  "note": "У Dell начальная настройка выделена в самостоятельный маршрут"
+ },
+ {
+  "group": "T",
+  "rank": 33,
+  "source": "",
+  "name": "Lam Research",
+  "url": "https://newsroom.lamresearch.com/how-semiverse-solutions-is-transforming-semiconductor-engineering-education-in-the-united-states?blog=true",
+  "mode": "linked",
+  "trial": "cycle",
+  "note": "В Semiverse от Lam для обучения применяют модели процессов"
+ },
+ {
+  "group": "T",
+  "rank": 34,
+  "source": "",
+  "name": "Alibaba",
+  "url": "https://www.alibabacloud.com/en/campaign/getting-started-guide?_p_lc=1",
+  "mode": "linked",
+  "trial": "hint",
+  "note": "В Alibaba Cloud отдельно доступны техническая поддержка и руководство по началу работы"
+ },
+ {
+  "group": "T",
+  "rank": 35,
+  "source": "",
+  "name": "Arm Holdings",
+  "url": "https://developer.arm.com/",
+  "mode": "page",
+  "trial": "-feed",
+  "note": "У Arm Developer технологические новости конкурируют с обучающими ссылками"
+ },
+ {
+  "group": "T",
+  "rank": 36,
+  "source": "",
+  "name": "KLA",
+  "url": "https://ir.kla.com/",
+  "mode": "linked",
+  "trial": "-feed",
+  "note": "Страница KLA группирует новости для инвесторов по датам"
+ },
+ {
+  "group": "T",
+  "rank": 37,
+  "source": "",
+  "name": "QUALCOMM",
+  "url": "https://developer.qualcomm.com/",
+  "mode": "page",
+  "trial": "sense",
+  "note": "Qualcomm начинает с вопроса о задаче разработчика"
+ },
+ {
+  "group": "T",
+  "rank": 38,
+  "source": "",
+  "name": "Analog Devices",
+  "url": "https://analog.com/",
+  "mode": "page",
+  "trial": "-wall",
+  "note": "Analog Devices показывает много параллельных способов просмотра решений"
+ },
+ {
+  "group": "T",
+  "rank": 39,
+  "source": "",
+  "name": "MediaTek",
+  "url": "https://genio.mediatek.com/hardware-design",
+  "mode": "linked",
+  "trial": "details",
+  "note": "MediaTek отделяет обзор от технических материалов по устройствам"
+ },
+ {
+  "group": "T",
+  "rank": 40,
+  "source": "",
+  "name": "AppLovin",
+  "url": "https://developers.axon.ai/en",
+  "mode": "linked",
+  "trial": "filter",
+  "note": "В справке AppLovin сначала выбирается платформа интеграции"
+ },
+ {
+  "group": "T",
+  "rank": 41,
+  "source": "",
+  "name": "Sony",
+  "url": "https://sony.com/electronics/support",
+  "mode": "page",
+  "trial": "route",
+  "note": "Sony предлагает сначала указать тип устройства"
+ },
+ {
+  "group": "T",
+  "rank": 42,
+  "source": "",
+  "name": "Fortinet",
+  "url": "https://www.fortinet.com/support",
+  "mode": "linked",
+  "trial": "hint",
+  "note": "FortiCare сводит разные уровни технической поддержки на одной странице"
+ },
+ {
+  "group": "T",
+  "rank": 43,
+  "source": "",
+  "name": "Schneider Electric",
+  "url": "https://www.se.com/ww/en/work/help/",
+  "mode": "linked",
+  "trial": "menu",
+  "note": "Schneider Electric запрашивает контекст перед показом локальной справки"
+ },
+ {
+  "group": "T",
+  "rank": 44,
+  "source": "",
+  "name": "Marvell Technology",
+  "url": "https://marvell.com/",
+  "mode": "page",
+  "trial": "filter",
+  "note": "Marvell группирует переходы по классам технологий"
+ },
+ {
+  "group": "T",
+  "rank": 45,
+  "source": "",
+  "name": "Cloudflare",
+  "url": "https://developers.cloudflare.com/",
+  "mode": "page",
+  "trial": "jump",
+  "note": "Cloudflare Docs даёт отдельные маршруты обучения и справочники"
+ },
+ {
+  "group": "T",
+  "rank": 46,
+  "source": "",
+  "name": "Seagate Technology",
+  "url": "https://www.seagate.com/content/dam/seagate/pdfs/content/seagate/gb/en/manuals/software/lyve-client-software/lyve-client-software-en_GB.pdf#page=47",
+  "mode": "manual",
+  "trial": "progress",
+  "note": "В руководстве Seagate Lyve Client есть оглавление и описания состояния устройств"
+ },
+ {
+  "group": "T",
+  "rank": 47,
+  "source": "",
+  "name": "PDD Holdings (Pinduoduo)",
+  "url": "https://apps.apple.com/us/app/temu-shop-like-a-billionaire/id1641486558",
+  "mode": "store",
+  "trial": "-promo",
+  "note": "На странице приложения Temu акции и события вынесены в отдельные предложения"
+ },
+ {
+  "group": "T",
+  "rank": 48,
+  "source": "",
+  "name": "Spotify",
+  "url": "https://support.spotify.com/",
+  "mode": "page",
+  "trial": "find",
+  "note": "Spotify объединяет строку поиска и категории частых вопросов"
+ },
+ {
+  "group": "T",
+  "rank": 49,
+  "source": "",
+  "name": "Uber",
+  "url": "https://help.uber.com/",
+  "mode": "page",
+  "trial": "route",
+  "note": "У Uber справка зависит от роли пользователя"
+ },
+ {
+  "group": "T",
+  "rank": 50,
+  "source": "",
+  "name": "Automatic Data Processing",
+  "url": "https://www.adp.com/",
+  "mode": "linked",
+  "trial": "filter",
+  "note": "У ADP есть независимые способы выбора по отрасли и размеру компании"
+ }
+]</script>
+<script>
+const data=JSON.parse(document.getElementById('sources').textContent);
+const types={page:'Страница',linked:'Связанный раздел',store:'Витрина приложения',manual:'Руководство'};
+const books={aa:'NN/g 2025',ab:'NN/g 2026',ac:'UX Tigers 2025',ad:'It’s Nice That 2026'};
+const plan={"jump":["Короткое оглавление в начале урока","Перейти из теории к одному из четырёх разделов и сверить заголовок."],"route":["Программа по разделам","Развернуть раздел и выбрать тему, проверить заголовок и текущий пункт."],"find":["Поиск по номеру, названию и буквам","Ввести номер или термин и проверить выдачу."],"filter":["Формулы текущей темы","Проверить фильтр и число подходящих формул."],"sense":["Сначала вопрос из практики","Сверить вопрос с темой и убедиться, что он выше вычислений."],"step":["Переход от чтения к практике","Перейти в задачу без смены темы."],"warm":["Короткая разминка","Решить пример и проверить раздельный счёт разминки и практики."],"return":["Возврат к черновику","Ввести ответ, сменить раздел, вернуться и сверить введённый текст."],"pin":["Закладка для темы","Сохранить тему, открыть её через список и удалить закладку."],"hint":["Помощь по запросу","Открыть и убрать подсказку без потери ответа."],"details":["Раскрываемые обозначения","Открыть и закрыть расшифровку, оставив формулу видимой."],"example":["Числа вместе с интерпретацией","Проверить, что после примера есть вывод именно к этой теме."],"reveal":["Пошаговое решение по запросу","Убедиться, что решение скрыто до нажатия и разворачивается целиком."],"focus":["Режим без бокового меню","Скрыть программу и вернуть её с сохранением контекста."],"menu":["Мобильная программа","Открыть меню, перейти к уроку и проверить закрытие панели."],"field":["Единица измерения и проверка ввода","Проверить число с запятой и неверную строку в том же поле."],"retry":["Адресная обратная связь","Отправить ошибку, исправить её и проверить вердикт."],"repeat":["Возврат к нерешённому варианту","Открыть ошибку из журнала и проверить тему с номером варианта."],"share":["Вопрос с контекстом решения","Проверить предварительный просмотр и возврат из окна отчёта."],"keyboard":["Доступ с клавиатуры","Активировать быстрый поиск и вернуть фокус в учебный раздел."],"cycle":["Управляемый график денежного цикла","Изменить срок оплаты, сверить остаток, цикл и изменение денег."],"read":["Ограничение длины строк","Измерить ширину текста, проверить отсутствие горизонтальной прокрутки."],"feedback":["Явное состояние компонента","Сверить выбранную вкладку и название текущего раздела."],"choice":["Другие числа в том же уроке","Сменить вариант и сверить условие с темой."],"progress":["Прогресс внутри программы","Сверить число решённых основных задач и состояние шкалы."],"-feed":["Лента новостей перед уроком","Вставить ленту, измерить смещение задания и убрать её."],"-wall":["Второй каталог над содержанием","Сравнить число дополнительных кнопок и вернуть исходное меню."],"-promo":["Дополнительный призыв к действию","Проверить конкуренцию двух основных кнопок и убрать вторую."],"-art":["Декоративная обложка в каждой теме","Проверить, насколько сдвигается начало текста, убрать обложку."]};
+const out=[];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function show(){
+ const q=$('#q').value.trim().toLowerCase(),group=$('#group').value,choice=$('#choice').value;
+ const items=[];
+ data.forEach((a,i)=>{
+  const drop=a.trial.startsWith('-'),action=drop?'drop':'keep',source=books[a.source]||(a.group==='E'?'Education':'Tech'),[title,test]=plan[a.trial];
+  const r=out[i],lesson=r?.lesson||((a.trial==='cycle')?'F4':["F1","F2","F3","F4","F5","F6","F7","T1","T7","T8","I1","I2","I4","I5","I6","I7","I8","I9","C1","C2","C3","C4","C5","C6","C7"][i%25]);
+  if((group&&group!==a.group)||(choice&&action!==choice)||![source,a.name,a.note,a.url,title,test,lesson].join(' ').toLowerCase().includes(q))return;
+  items.push(`<article><div><small>${source} · №${a.rank} · ${types[a.mode]}</small><h3><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.name)} ↗</a></h3><p>${esc(a.note)}.</p></div>
+  <div><small>Решение для урока</small><strong class="${action}">${drop?'Убрать':'Оставить'}</strong> · ${esc(title)}<p>${esc(test)}</p></div>
+  <div><small>${esc(lesson)} ${r?'· '+r.width+' px':''}</small><b>${r?(r.error?'Нужна правка':'Проверка пройдена'):'Сценарий проверки'}</b><p>${r?esc(r.error||r.detail):'См. сценарий в audit.mjs'}</p></div></article>`);
+ });
+ $('#count').textContent='Показано '+items.length+' из '+data.length;
+ $('#rows').innerHTML=items.join('')||'<p>Совпадений нет. Измени запрос или фильтр.</p>';
+}
+document.querySelectorAll('input,select').forEach(n=>n.addEventListener('input',show));show();
+</script></body></html>

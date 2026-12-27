@@ -6,7 +6,6 @@ const base='const course='+JSON.stringify(course).replaceAll('<','\\u003c')+', u
 const data=base+'\nconst formulas='+read('formulas.json').replaceAll('<','\\u003c')+';\n';
 let page=inject(read('template.html'),'CSS',read('style.css'));
 page=inject(page,'APP',data+read('theory-ui.js')+'\n'+read('app.js'));
-page=inject(page,'ART',read('art.svg'));
 new Function(page.split('<script>')[1].split('</script>')[0]);
 fs.mkdirSync('dist/server',{recursive:true});
 fs.writeFileSync('dist/server/index.js',base+'\nconst page='+JSON.stringify(page)+';\n'+read('server.js'));
