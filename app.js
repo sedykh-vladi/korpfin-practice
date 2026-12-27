@@ -277,7 +277,11 @@ function goto(t,v){
  feedback=null;theory=hint=solution=false;view=lastStudy='learn';logFilter='all';save();render();window.scrollTo(0,0);$('#main').focus({preventScroll:true});
 }
 function catalog(){
- $('#main').innerHTML=`<button class="link" data-act="back">${ic('left')}${lastStudy==='learn'?'К задаче':'К уроку'} · ${esc(now().name)}</button><h1>Формулы</h1><div class="searchbox">${ic('search')}<input type="search" id="search" aria-label="Поиск формул" placeholder="Номер, показатель или обозначение" value="${esc(find)}" aria-keyshortcuts="/"></div>
+ $('#main').innerHTML=`<button class="link" data-act="back">${ic('left')}${lastStudy==='learn'?'К задаче':'К уроку'} · ${esc(now().name)}</button>
+ <div class="catalog-head"><h1>Формулы</h1>
+ <a class="sheet-link" href="__SHEET_URL__" download="Мой_выбор_А4.pdf">
+ ${ic('download')}<span>Скачать шпаргалку А4<small>97 выбранных формул · PDF</small></span></a></div>
+ <div class="searchbox">${ic('search')}<input type="search" id="search" aria-label="Поиск формул" placeholder="Номер, показатель или обозначение" value="${esc(find)}" aria-keyshortcuts="/"></div>
  <div class="filters">${[['all','Все · '+formulas.length],['my','Подборка · 97'],['task','К текущей задаче · '+new Set([...now().refs,...now().reading.refs]).size]].map(([k,label])=>`<button class="${filter===k?'active':''}" aria-pressed="${filter===k}" data-act="filter" data-f="${k}">${label}</button>`).join('')}</div>
  <p id="matches" role="status" class="sm"></p><div class="box formulaList" id="formulas"></div>`;showFormulas();
 }

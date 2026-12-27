@@ -11,7 +11,7 @@ if(process.argv.includes('--preview')){
  const http=createServer(async(req,res)=>{
   let body='';for await(const s of req)body+=s;
   const r=await worker.fetch(new Request('http://'+req.headers.host+req.url,{method:req.method,headers:{...req.headers,'oai-authenticated-user-id':'local-demo'},body:body||undefined}),env);
-  res.writeHead(r.status,Object.fromEntries(r.headers));res.end(await r.text());
+  res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));
  });
  http.listen(0,'127.0.0.1',()=>console.log('Local: http://127.0.0.1:'+http.address().port+'/'));
 }else{
@@ -24,6 +24,22 @@ assert.equal(catalog.filter(x=>x.chosen).length,97);assert.equal(course.length,2
 assert.equal(new Set(course.map(t=>t.id)).size,25);
 const {parse,grade}=new Function(fs.readFileSync('common.js','utf8')+'\nreturn {parse,grade}')();
 const ask=(x,user='test')=>worker.fetch(new Request('https://unit.test/api/journal',{method:x?'POST':'GET',body:x?JSON.stringify(x):undefined,headers:{...(user?{'oai-authenticated-user-id':user}:{}),'content-type':'application/json','X-Study':'korpfin'}}),env);
+const sheetFile=fs.readFileSync('assets/selected-a4.pdf');
+const offlinePage=fs.readFileSync('index.html','utf8');
+assert(offlinePage.includes('href="data:application/pdf;base64,'+sheetFile.toString('base64')+'" download="Мой_выбор_А4.pdf"'));
+const getPage=(path,method='GET',user='test')=>worker.fetch(new Request('https://unit.test'+path,{method,headers:user?{'oai-authenticated-user-id':user}:{}}),env);
+const live=await (await getPage('/')).text();
+assert(live.includes('href="/selected-a4.pdf" download="Мой_выбор_А4.pdf"'));
+assert(!live.includes('data:application/pdf;base64,'));
+const sheetPath='/selected-a4.pdf',pdf=await getPage(sheetPath);
+assert.equal(pdf.status,200);
+assert.equal(pdf.headers.get('content-type'),'application/pdf');
+assert(pdf.headers.get('content-disposition').includes(encodeURIComponent('Мой_выбор_А4.pdf')));
+assert.deepEqual(Buffer.from(await pdf.arrayBuffer()),sheetFile);
+assert.equal((await getPage(sheetPath,'HEAD')).body,null);
+assert.equal((await getPage(sheetPath,'GET',null)).status,401);
+assert.equal((await getPage(sheetPath,'POST')).status,405);
+console.log('Selected A4 PDF verified online and offline');
 let count=0,nfields=0;
 for(const t of course.flatMap(x=>[x,x.mini])){
  assert(t.refs.every(n=>catalog.some(x=>x.n===n)));
