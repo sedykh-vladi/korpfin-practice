@@ -356,3 +356,10 @@ main:focus,.reading:focus,.reading .fhead:focus{outline:none}
 @media(max-width:690px){.toc span{display:none}.toc button{flex:1 0 auto;padding-inline:3px}}
 @media(max-width:400px){.toc{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}.toc button,.toc button+button{grid-column:span 2;font-size:.88rem;margin:0;border:0;border-radius:7px}.toc button:nth-child(n+4){grid-column:span 3}}
 .cycle-tip{color:#4d5c74;font-size:.91rem;line-height:1.55;margin-top:8px}
+.journal-copy{margin:0 0 16px}
+.journal-copy summary{min-height:44px;color:#354abd;font-weight:600;line-height:1.35}
+.journal-copy summary .ic:last-child{margin-left:2px}
+.journal-copy p{font-size:1rem;margin:4px 0 12px;color:#41516a;line-height:1.55;max-width:70ch}
+.journal-copy .row{flex-wrap:wrap;gap:8px}
+.journal-copy button{min-height:44px}
+@media(max-width:480px){.journal-copy button{flex:1 1 11rem}}

@@ -140,6 +140,47 @@ function run(cases){
    default:throw Error(trial);
   }
  }
+ async function testJournal(fits){
+  clean();goto(course[0],0);
+  ok(!server,'публичный режим');
+  const note='<b>Расчёты за год</b>';
+  fill('#note',note);
+  variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',f.value.toFixed(f.digits).replace('.',',')));
+  click('#answerForm .primary');tab('log');click('.journal-copy summary');fits();
+  const original=HTMLAnchorElement.prototype.click;
+  let href,name;
+  try{
+   HTMLAnchorElement.prototype.click=function(){href=this.href;name=this.download};
+   act('journalExport');
+  }finally{HTMLAnchorElement.prototype.click=original}
+  ok(name.endsWith('.json')&&href.startsWith('blob:'),'файл журнала');
+  const file=await (await fetch(href)).blob(),raw=JSON.parse(await file.text());
+  URL.revokeObjectURL(href);
+  ok(raw.events.length===1&&raw.events[0].note===note&&pass(raw.events[0])&&!raw.drafts,'состав журнала');
+  clean();goto(course[1],0);fill('#note','Другой черновик');act('note');tab('log');
+  await previewJournal(file);fits();act('close');
+  ok(events.length===1,'отмена импорта');
+  await previewJournal(file);click('#journalAdd');fits();
+  ok(events.length===2&&totals().done===1&&!queue.length&&draft().note==='Другой черновик','перенос журнала');
+  ok(el('#main').textContent.includes(note)&&!$('#main .entry p b b'),'экранирование текста');
+  await previewJournal(file);ok(events.length===2&&!$('#modal').open,'защита от дублей');
+  for(const entry of [{id:'unknown'},{v:50},{at:'invalid'},{values:[{}]},{type:'unknown'}]){
+   const bad={...raw.events[0],key:crypto.randomUUID(),...entry};
+   await previewJournal(new Blob([JSON.stringify({...raw,events:[raw.events[0],bad]})]));
+   ok(!$('#modal').open&&events.length===2,'повреждённая копия');
+  }
+  const check=async path=>{
+   const frame=document.createElement('iframe');frame.hidden=true;
+   try{
+    await new Promise(resolve=>{frame.onload=resolve;frame.src=path;document.body.append(frame)});
+    const doc=frame.contentDocument;
+    doc.querySelector('[data-act="log"]').click();
+    return doc.querySelectorAll('.entry').length;
+   }finally{frame.remove()}
+  };
+  ok(await check('/restore')===2,'записи после повторного открытия');
+  ok(await check('/fresh')===0,'чистый профиль');
+ }
  async function testWorksheet(fits){
   clean();goTheory(course[0]);
    await openSheet();fill('#cellA1','9');fill('#cellB1','4');fill('#cellC1','=A1-B1');click('#gridSend');
@@ -309,7 +350,7 @@ function run(cases){
      if(i===0){
       tab('form');fits();
       await testSheet(fits);
-      tab('log');fits();await testWorksheet(fits);
+      tab('log');fits();await testJournal(fits);await testWorksheet(fits);
      }
     }catch(e){extra.push([width,t.id,e.message])}
     if(i%10===0)await new Promise(resolve=>setTimeout(resolve,10));
@@ -317,6 +358,7 @@ function run(cases){
   }
   const errors=results.filter(r=>r.error);
   clean();goTheory(course[0]);frameElement.width=1180;
+  localStorage.removeItem(storage);localStorage.removeItem(sheetKey);
   status.textContent='Готово · '+(results.length-errors.length)+' / '+cases.length+' · дополнительные ошибки '+extra.length;
   parent.document.querySelector('pre').textContent=JSON.stringify({errors,extra},null,1);
   await fetch('/results/'+token,{method:'POST',body:JSON.stringify({results,extra})});
@@ -335,13 +377,16 @@ createServer(async(req,res)=>{
  }
  if(path==='/')return res.end(shell);
  if(path==='/index.html'||path==='/research.html')return res.end(read(path.slice(1)));
+ if(path==='/restore'||path==='/fresh'){
+  const key=path==='/restore'?token:randomUUID();
+  return res.end(read('index.html').replace('korpfin-practice-v1-', 'audit-'+key+'-'));
+ }
  if(path==='/test'){
   const report=read('research.html');
   const cases=JSON.parse(report.split('<script id="sources" type="application/json">')[1].split('</script>')[0]);
   const driver='const token='+JSON.stringify(token)+';('+run.toString()+')('+JSON.stringify(cases).replaceAll('<','\\u003c')+');';
   const page=read('index.html').replace('korpfin-practice-v1-', 'audit-'+token+'-')
-    .replace('localStorage.getItem(storage)',"null")
-    .replace('localStorage.setItem(storage,JSON.stringify','void(storage,JSON.stringify');
+    .replace('localStorage.getItem(storage)',"null");
   return res.end(page.replace('</body>',()=>'<script>'+driver+'</script></body>'));
  }
  if(path==='/mobile')return res.end('<iframe width="390" height="844" src="/index.html"></iframe>');
