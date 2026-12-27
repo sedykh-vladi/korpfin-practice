@@ -16,47 +16,54 @@ function exerciseText(t,v){
   ...a.fields.filter(f=>f.options).map(f=>f.options.map((s,i)=>'ABCD'[i]+'. '+s).join(' '))]
   .filter(Boolean).join(' ');
 }
-function practiceList(){
- const section=list(now().u),allTasks=exercises.filter(t=>t.u===now().u);
- const count=group=>group.filter(done).length+' / '+group.length;
- const score=(t)=>{
-  const last=historyFor(t).filter(e=>e.type!=='note').at(-1);
-  if(done(t))return ['solved','Решено',ic('check')];
-  if(last)return ['again','К повторению','!'];
-  return ['','Без проверки',''];
- };
- return `<details class="task-drawer" ${matchMedia('(min-width:1180px)').matches?'open':''}>
-  <summary><span>Задачи раздела</span><small>${count(allTasks)}</small>${ic('down')}</summary>
-  <div class="task-list">${section.map(t=>{
-   const steps=[t,...t.extras];
-   return `<details class="task-group" data-topic="${t.id}" ${now()===t?'open':''}>
-    <summary><span>${esc(t.name)}</span><small>${count(steps)}</small>${ic('down')}</summary>
-    ${steps.map(step=>{
-     const [kind,label,icon]=score(step);
-     return `<button data-act="exercise" data-id="${step.id}" ${step===activeTask()?'aria-current="step"':''}>
-      <span class="step-state ${kind}" aria-label="${label}" title="${label}">${icon}</span>
-      <span>${step.lessonId?'<b>№'+step.number+'</b> '+esc(step.name):'Основная задача'}</span>
-     </button>`;
-    }).join('')}
-   </details>`;
-  }).join('')}</div>
- </details>`;
+// The topic label opens theory. Its adjacent disclosure controls the practice rows.
+function topicMenu(t,stats){
+ const active=t===now()&&(view==='learn'||view==='reading');
+ const open=expandedTopic===t.id;
+ const bad=stats.miss.some(e=>e.id===t.id||e.id===t.mini.id||get(e.id)?.lessonId===t.id);
+ const steps=[t,...t.extras].flatMap(task=>task.variants.map((_,v)=>{
+  const last=historyFor(task,v).filter(e=>e.type!=='note').at(-1);
+  const state=!last?'':pass(last)?'solved':'again';
+  const label=task.lessonId?'№'+task.number+' · '+task.name:'Вариант '+(v+1);
+  const current=view==='learn'&&task===activeTask()&&v===vr();
+  return {task,v,state,label,current};
+ }));
+ const count=steps.filter(s=>s.state==='solved').length+' / '+steps.length;
+ const listId='tasks-'+t.id;
+ return `<div class="topic-group" data-topic="${t.id}">
+  <div class="topic-row ${active?'current':''}">
+   <button data-act="topic" data-id="${t.id}" class="topic ${active?'sel':''}" ${active&&view==='reading'?'aria-current="page"':''} title="Открыть теорию">
+    <span class="dot ${bad?'miss':done(t)?'done':''}">${bad?'!':done(t)?ic('check'):''}</span>${esc(t.name)}
+   </button>
+   <button class="task-toggle" data-act="toggleTasks" data-id="${t.id}" aria-controls="${listId}" aria-expanded="${open}" aria-label="Задачи по теме «${esc(t.name)}», решено ${count}" title="Задачи по теме «${esc(t.name)}»">
+    <span>${count}</span>${ic('down')}
+   </button>
+  </div>
+  <div class="task-list" id="${listId}" role="group" aria-label="Задачи по теме «${esc(t.name)}»" ${open?'':'hidden'}>
+   ${steps.map(({task,v,state,label,current})=>`<button data-act="exercise" data-id="${task.id}" data-v="${v}" ${current?'aria-current="step"':''}>
+    <span class="step-state ${state}" aria-label="${state==='solved'?'Решено':state==='again'?'К повторению':'Без проверки'}">${state==='solved'?ic('check'):state==='again'?'!':''}</span>
+    <span>${esc(label)}</span>
+   </button>`).join('')}
+  </div>
+ </div>`;
 }
-function refreshPracticeList(){
- const old=$('.task-drawer');
- if(!old)return;
- const opened=all('.task-group[open]').map(d=>d.dataset.topic);
- const open=old.open,y=$('.task-list').scrollTop;
- old.outerHTML=practiceList();
- $('.task-drawer').open=open;
- all('.task-group').forEach(d=>d.open=opened.includes(d.dataset.topic));
- $('.task-list').scrollTop=y;
+function showInMenu(node){
+ const panel=$('#side');
+ if(!node||!panel.clientHeight)return;
+ const box=panel.getBoundingClientRect(),row=node.getBoundingClientRect();
+ const delta=row.top-box.top-10;
+ if(delta<0||row.height>box.height-20)panel.scrollTop+=delta;
+ else if(row.bottom>box.bottom-10)panel.scrollTop+=row.bottom-box.bottom+10;
 }
-function revealStep(){
- const panel=$('.task-list'),btn=$('.task-list [aria-current]');
- if(!btn||!panel.clientHeight)return;
- const delta=btn.getBoundingClientRect().top-panel.getBoundingClientRect().top;
- if(delta<0||delta+btn.offsetHeight>panel.clientHeight)panel.scrollTop+=delta-panel.clientHeight/2;
+function toggleTasks(button){
+ const id=button.dataset.id;
+ expandedTopic=expandedTopic===id?null:id;
+ for(const control of all('#side .task-toggle')){
+  const open=expandedTopic===control.dataset.id;
+  control.setAttribute('aria-expanded',String(open));
+  document.getElementById(control.getAttribute('aria-controls')).hidden=!open;
+ }
+ showInMenu(button.closest('.topic-group'));
 }
 function choices(f,i,value){
  const multi=f.value.length>1;

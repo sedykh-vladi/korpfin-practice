@@ -142,20 +142,44 @@ function run(cases){
   }
  }
  async function testPractice(fits){
-  const step=t=>'.task-list [data-id="'+t.id+'"]';
-  const openTasks=()=>{if(!el('.task-drawer').open)click('.task-drawer>summary')};
-  const pick=t=>{
-   openTasks();
-   const group=el('.task-group[data-topic="'+ownerOf(t).id+'"]');
-   if(!group.open)group.querySelector('summary').click();
-   click(step(t));ok(activeTask()===t&&view==='learn','выбор '+t.id);
+  const step=(t,v=0)=>'#tasks-'+ownerOf(t).id+' [data-id="'+t.id+'"][data-v="'+v+'"]';
+  const openMenu=()=>{if(innerWidth<=940&&!document.body.classList.contains('menu'))act('menu')};
+  const pick=(t,v=0)=>{
+   openMenu();
+   const group=el('#side .topic-group[data-topic="'+ownerOf(t).id+'"]');
+   const toggle=group.querySelector('.task-toggle');
+   if(toggle.getAttribute('aria-expanded')!=='true')toggle.click();
+   ok(el(step(t,v)).offsetWidth&&el(step(t,v)).closest('.topic-group')===group,'под темой '+t.id);
+   click(step(t,v));
+   ok(activeTask()===t&&view==='learn'&&vr()===v,'выбор '+t.id);
+   ok(!document.body.classList.contains('menu')&&!$('#main').inert,'закрыть меню');
   };
   ok(additional.length===20&&exercises.length===45,'число задач');
+  const cap=get('F7');
+  clean();goTheory(course[0]);openMenu();
+  const toggle='.task-toggle[data-id="F7"]';
+  click(toggle);
+  ok(view==='reading'&&now()===course[0]&&all('#tasks-F7 button').length===3,'раскрытие капитализации');
+  ok(el('#tasks-F7').getBoundingClientRect().top>=el(toggle).getBoundingClientRect().bottom,'задачи под темой');
+  click(toggle);ok(!el('#tasks-F7').offsetWidth,'свернуть задачи');
+  for(const v of [2,0,1]){
+   pick(cap,v);fits();openMenu();
+   const active=el(step(cap,v));
+   ok(active.getAttribute('aria-current')==='step'&&active.textContent.includes('Вариант '+(v+1)),'текущий вариант');
+   ok(!$('#main .task-list')&&!$('#main .task-drawer'),'задачи только в программе');
+   if(innerWidth>940)ok(active.getBoundingClientRect().right<=el('#exercise').getBoundingClientRect().left,'задачи слева');
+   else act('closemenu');
+   ok(!el('#note').value,'чистый черновик');
+   fill('#note','расчёт '+v);fits();
+  }
+  pick(cap,2);ok(el('#note').value==='расчёт 2','выбор черновика');
+  fill('[data-input="0"]',variant().fields[0].value);click('#answerForm .primary');
+  ok($(step(cap,2)+' .solved')&&!$(step(cap,1)+' .solved')&&totals().done===1,'отдельные статусы');
+  ok(el(toggle).textContent.includes('1 / 3'),'счётчик вариантов');
   for(const t of additional){
    clean();goto(ownerOf(t),2);fill('#note','основная');
-   openTasks();fits();
-   ok(el('.task-drawer').getBoundingClientRect().right<=innerWidth+1,'список вышел за край');
-   if(innerWidth>=1180)ok(el('.task-drawer').getBoundingClientRect().left>el('#exercise').getBoundingClientRect().right,'панель справа');
+   openMenu();fits();
+   ok(el('#side').scrollWidth<=el('#side').clientWidth+1,'ширина меню');
    pick(t);fits();checkFacts(variant());ok(el('h1').textContent===t.title&&vr()===0&&!$('[data-act="variant"]'),t.id+' заголовок');
    const a=variant(),submit=()=>click('#answerForm .primary');
    submit();ok(!events.length&&el('#notice').textContent,'пустой ответ');
@@ -177,7 +201,7 @@ function run(cases){
    ok(done(t)&&!done(now())&&totals().done===0&&el(step(t)+' .solved')&&$('.feedback:not(.fail)'),t.id+' проверка и прогресс');
    act('show');ok(el('.solution').textContent.includes('Выбор данных.')&&el('.solution').textContent.includes(a.solution[0]),t.id+' разбор');
    act('theory');ok($('#explain .formula')&&el('#explain .num').textContent==='№'+t.refs[0],t.id+' формулы');fits();
-   pick(ownerOf(t));ok(vr()===2&&el('#note').value==='основная','черновик основной');
+   pick(ownerOf(t),2);ok(vr()===2&&el('#note').value==='основная','черновик основной');
    pick(t);ok(el('#note').value==='запись '+t.id&&JSON.stringify(draft().values)===JSON.stringify(correct),'черновик '+t.id);
    tab('log');ok(el('.entry').textContent.includes(t.title),'журнал '+t.id);
    click('.entry [data-act="go"]');ok(activeTask()===t&&el('#note').value==='запись '+t.id,'переход из журнала');
@@ -433,7 +457,12 @@ function run(cases){
      const fits=()=>ok(document.documentElement.scrollWidth<=innerWidth+1,'ширина '+document.documentElement.scrollWidth+' в '+view);
      fits();checkDiagram(t,fits);checkLesson(t,fits);apply('example',i,t);apply('details',i,t);apply('warm',i,t);fits();apply('reveal',i,t);fits();
      for(let v=0;v<3;v++){
-      goto(t,v);fits();checkFacts(variant());
+      if(innerWidth<=940)act('menu');
+      const toggle=el('.task-toggle[data-id="'+t.id+'"]');
+      if(toggle.getAttribute('aria-expanded')!=='true')toggle.click();
+      const entry=el('#tasks-'+t.id+' [data-id="'+t.id+'"][data-v="'+v+'"]');
+      ok(entry.offsetWidth>0&&el('#side').scrollWidth<=el('#side').clientWidth+1,'видимость варианта');
+      entry.click();ok(view==='learn'&&vr()===v&&activeTask()===t,'вариант из программы');fits();checkFacts(variant());
       variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',f.value.toFixed(f.digits).replace('.',',')));
       click('#answerForm .primary');ok($('#response .feedback:not(.fail)'),'проверка варианта '+v);fits();
       act('theory');ok(!el('#explain').hidden&&$('#explain .formula'),'формулы задачи');checkInterpretation(el('#explain .formula[open]'),interpretation.metrics[t.refs[0]]);fits();

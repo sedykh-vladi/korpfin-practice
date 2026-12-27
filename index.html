@@ -25,7 +25,6 @@ aside{background:white;border-right:1px solid var(--line);position:sticky;top:va
 .chapter .ic{font-size:1rem;color:#68738c}.chapter.open button,.chapter.open .ic,.chapter button:hover .ic{color:var(--blue)}
 .chapter button:hover,.topic:hover{background:#f6f8fc}.chapter+.chapter{margin-top:5px}
 .topics{position:relative;margin:0 0 10px;padding:1px 0}
-.topics:before{content:"";position:absolute;left:18px;top:20px;bottom:20px;border-left:1.5px solid #e3e7ef}
 .topic{position:relative;border-radius:9px;font-size:.91rem;line-height:1.4;padding:10px 10px 10px 40px;display:flex;justify-content:flex-start;align-items:center;text-align:left;width:100%;color:#526079;font-weight:440;margin:2px 0}
 .topic.sel{color:#374cda;background:var(--lav);font-weight:610}.dot{position:absolute;left:13px;background:#fff;border:1.6px solid #c8d0df;border-radius:50%;width:11px;height:11px;display:grid;place-items:center}
 .sel .dot{background:var(--blue);box-shadow:0 0 0 3px #dce2ff;border:2px solid white;width:13px;height:13px;left:12px}
@@ -372,28 +371,30 @@ main:focus,.reading:focus,.reading .fhead:focus{outline:none}
 @media(max-width:480px){.journal-copy button{flex:1 1 11rem}}
 
 /* Practice navigation and questions with selectable answers */
-.practice-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
-.practice-content{min-width:0}
-.task-drawer{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 3px #1e285004;min-width:0}
-.task-drawer summary{display:flex;align-items:center;color:var(--ink);font-weight:600;line-height:1.35;gap:8px;min-height:44px}
-.task-drawer>summary{padding:14px 16px;font-size:1rem}
-.task-drawer summary small{color:#5d6980;font-size:.81rem;font-weight:510;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
-.task-drawer summary .ic:last-child{margin-left:0;font-size:.86rem;color:#596781}
-.task-drawer .task-group:not([open])>summary .ic:last-child{transform:none}
-.task-list{border-top:1px solid var(--line);overflow:auto;max-height:54dvh;overscroll-behavior:contain;scrollbar-width:thin;padding:5px 8px 8px}
-.task-group>summary{padding:10px 8px;font-size:.915rem}
-.task-group+.task-group{border-top:1px solid #eef0f6}
-.task-drawer summary:hover,.task-group[open]>summary{color:#384ed4}
-.task-group[open]{padding-bottom:5px}
-.task-list button{display:flex;width:100%;text-align:left;justify-content:flex-start;align-items:baseline;line-height:1.4;font-weight:470;font-size:.89rem;min-height:42px;padding:10px 9px;border-radius:10px;color:#45526d}
-.task-list button b{font-weight:630;font-variant-numeric:tabular-nums}
+.topic-group{position:relative}
+.topic-group:not(:last-child)::before{content:"";position:absolute;left:18px;top:22px;bottom:-22px;border-left:1.5px solid #e3e7ef;pointer-events:none}
+.topic-row{position:relative;display:flex;align-items:stretch;margin:2px 0;border-radius:9px;min-height:44px}
+.topic-row.current{background:var(--lav)}
+.topic-row .topic{min-width:0;flex:1;margin:0;padding:9px 3px 9px 38px;overflow-wrap:anywhere}
+.topic-row .topic.sel{background:transparent}
+.task-toggle{flex:0 0 57px;gap:6px;border-radius:8px;color:#637189;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.76rem;letter-spacing:-.3px;font-weight:510}
+.task-toggle .ic{width:15px;height:15px}
+.task-toggle[aria-expanded=true] .ic{transform:rotate(180deg)}
+.topic-row.current .task-toggle,.task-toggle[aria-expanded=true]{color:var(--blue)}
+.topic-row .topic:hover,.task-toggle:hover{background:#4254cc0e}
+.task-list{margin:2px 0 9px 31px;padding-left:7px;border-left:1px solid #e2e7f1}
+.task-list button{display:flex;width:100%;text-align:left;justify-content:flex-start;align-items:flex-start;line-height:1.4;font-weight:460;font-size:.86rem;min-height:38px;padding:9px 7px;border-radius:8px;color:#505f79;overflow-wrap:anywhere}
 .task-list button:hover{background:#f6f7fc}
-.task-list button[aria-current]{background:var(--lav);color:#3348cf;font-weight:610}
-.step-state{flex:0 0 15px;height:15px;display:inline-grid;place-items:center;border:1.5px solid #c5cbdb;border-radius:50%;font-size:.72rem;font-weight:700;line-height:1;align-self:flex-start;margin-top:3px}
+.task-list button[aria-current]{background:#f3f5ff;color:#3348cf;font-weight:610}
+.step-state{flex:0 0 13px;height:13px;display:inline-grid;place-items:center;border:1.5px solid #c5cbdb;border-radius:50%;font-size:.68rem;font-weight:700;line-height:1;margin-top:3px}
 [aria-current]>.step-state{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 3px white}
 .task-list .solved,.task-list .again{color:white;box-shadow:none;border:0}
 .task-list .solved{background:var(--green)}.task-list .again{background:#ad5813}
-.solved .ic{width:12px;height:12px;stroke-width:3}
+.task-list .solved .ic{width:11px;height:11px;stroke-width:3}
+@media(max-width:940px){
+ .task-list button{min-height:44px;padding-block:12px}
+ #side{max-width:100vw;overscroll-behavior:contain}
+}
 .exercise-head,.exercise-head .headgroup{flex-wrap:wrap}
 .facts:empty{display:none}
 .clarification{padding:3px 0 3px 13px;border-left:3px solid #bbc6ff;color:#455476;margin:0 0 17px;font-size:.94rem}
@@ -409,29 +410,7 @@ main:focus,.reading:focus,.reading .fhead:focus{outline:none}
 .choices b{font-weight:620}
 .practice-content .meta{flex-wrap:wrap;gap:8px}
 .practice-content .meta button{min-height:40px}
-@media(min-width:1180px){
- main:has(.practice-layout){max-width:1280px;padding-inline:clamp(22px,2.4vw,48px)}
- .practice-layout{grid-template-columns:minmax(0,1fr) clamp(254px,20vw,306px);gap:clamp(18px,2vw,34px)}
- .practice-content{grid-column:1;grid-row:1}
- .task-drawer{grid-column:2;grid-row:1;position:sticky;top:calc(var(--top) + 22px)}
- .task-list{max-height:calc(100dvh - var(--top) - 112px)}
- .practice-content .lessonbar{flex-wrap:wrap;gap:7px}
- .practice-content .arrows{margin-left:auto}
- .practice-content .fact{padding:13px}
- .focused .practice-layout{grid-template-columns:minmax(0,1fr)}
- .focused .task-drawer{display:none}
- .focused main:has(.practice-layout){max-width:936px}
-}
-@media(max-width:1179px){
- .task-drawer>summary{min-height:48px;font-size:.95rem;padding:10px 14px}
- .task-drawer:not([open]){justify-self:end;width:max-content;max-width:100%}
- .task-drawer>summary small{padding-left:6px}
- .task-list button{min-height:45px}
- .focused .task-drawer{display:none}
-}
 @media(max-width:560px){
- .practice-layout{gap:12px}
- .task-drawer:not([open]){width:100%}
  .choices label{padding:10px;gap:10px}
  .practice-content .meta{display:grid;justify-items:start}
  .exercise-head .tag{white-space:normal}
@@ -2334,6 +2313,7 @@ function lecture(){
 }
 function goTheory(t,toWarm=false){
  if(!t)return;
+ if(expandedTopic!==t.id)expandedTopic=null;
  selectedExtra=null;index=course.indexOf(t);expanded=t.u;view=lastStudy='reading';feedback=null;theory=hint=solution=false;save();render();window.scrollTo(0,0);
  if(toWarm)toSection($('#warmup'));else $('#main').focus({preventScroll:true});
 }
@@ -2356,47 +2336,54 @@ function exerciseText(t,v){
   ...a.fields.filter(f=>f.options).map(f=>f.options.map((s,i)=>'ABCD'[i]+'. '+s).join(' '))]
   .filter(Boolean).join(' ');
 }
-function practiceList(){
- const section=list(now().u),allTasks=exercises.filter(t=>t.u===now().u);
- const count=group=>group.filter(done).length+' / '+group.length;
- const score=(t)=>{
-  const last=historyFor(t).filter(e=>e.type!=='note').at(-1);
-  if(done(t))return ['solved','Решено',ic('check')];
-  if(last)return ['again','К повторению','!'];
-  return ['','Без проверки',''];
- };
- return `<details class="task-drawer" ${matchMedia('(min-width:1180px)').matches?'open':''}>
-  <summary><span>Задачи раздела</span><small>${count(allTasks)}</small>${ic('down')}</summary>
-  <div class="task-list">${section.map(t=>{
-   const steps=[t,...t.extras];
-   return `<details class="task-group" data-topic="${t.id}" ${now()===t?'open':''}>
-    <summary><span>${esc(t.name)}</span><small>${count(steps)}</small>${ic('down')}</summary>
-    ${steps.map(step=>{
-     const [kind,label,icon]=score(step);
-     return `<button data-act="exercise" data-id="${step.id}" ${step===activeTask()?'aria-current="step"':''}>
-      <span class="step-state ${kind}" aria-label="${label}" title="${label}">${icon}</span>
-      <span>${step.lessonId?'<b>№'+step.number+'</b> '+esc(step.name):'Основная задача'}</span>
-     </button>`;
-    }).join('')}
-   </details>`;
-  }).join('')}</div>
- </details>`;
+// The topic label opens theory. Its adjacent disclosure controls the practice rows.
+function topicMenu(t,stats){
+ const active=t===now()&&(view==='learn'||view==='reading');
+ const open=expandedTopic===t.id;
+ const bad=stats.miss.some(e=>e.id===t.id||e.id===t.mini.id||get(e.id)?.lessonId===t.id);
+ const steps=[t,...t.extras].flatMap(task=>task.variants.map((_,v)=>{
+  const last=historyFor(task,v).filter(e=>e.type!=='note').at(-1);
+  const state=!last?'':pass(last)?'solved':'again';
+  const label=task.lessonId?'№'+task.number+' · '+task.name:'Вариант '+(v+1);
+  const current=view==='learn'&&task===activeTask()&&v===vr();
+  return {task,v,state,label,current};
+ }));
+ const count=steps.filter(s=>s.state==='solved').length+' / '+steps.length;
+ const listId='tasks-'+t.id;
+ return `<div class="topic-group" data-topic="${t.id}">
+  <div class="topic-row ${active?'current':''}">
+   <button data-act="topic" data-id="${t.id}" class="topic ${active?'sel':''}" ${active&&view==='reading'?'aria-current="page"':''} title="Открыть теорию">
+    <span class="dot ${bad?'miss':done(t)?'done':''}">${bad?'!':done(t)?ic('check'):''}</span>${esc(t.name)}
+   </button>
+   <button class="task-toggle" data-act="toggleTasks" data-id="${t.id}" aria-controls="${listId}" aria-expanded="${open}" aria-label="Задачи по теме «${esc(t.name)}», решено ${count}" title="Задачи по теме «${esc(t.name)}»">
+    <span>${count}</span>${ic('down')}
+   </button>
+  </div>
+  <div class="task-list" id="${listId}" role="group" aria-label="Задачи по теме «${esc(t.name)}»" ${open?'':'hidden'}>
+   ${steps.map(({task,v,state,label,current})=>`<button data-act="exercise" data-id="${task.id}" data-v="${v}" ${current?'aria-current="step"':''}>
+    <span class="step-state ${state}" aria-label="${state==='solved'?'Решено':state==='again'?'К повторению':'Без проверки'}">${state==='solved'?ic('check'):state==='again'?'!':''}</span>
+    <span>${esc(label)}</span>
+   </button>`).join('')}
+  </div>
+ </div>`;
 }
-function refreshPracticeList(){
- const old=$('.task-drawer');
- if(!old)return;
- const opened=all('.task-group[open]').map(d=>d.dataset.topic);
- const open=old.open,y=$('.task-list').scrollTop;
- old.outerHTML=practiceList();
- $('.task-drawer').open=open;
- all('.task-group').forEach(d=>d.open=opened.includes(d.dataset.topic));
- $('.task-list').scrollTop=y;
+function showInMenu(node){
+ const panel=$('#side');
+ if(!node||!panel.clientHeight)return;
+ const box=panel.getBoundingClientRect(),row=node.getBoundingClientRect();
+ const delta=row.top-box.top-10;
+ if(delta<0||row.height>box.height-20)panel.scrollTop+=delta;
+ else if(row.bottom>box.bottom-10)panel.scrollTop+=row.bottom-box.bottom+10;
 }
-function revealStep(){
- const panel=$('.task-list'),btn=$('.task-list [aria-current]');
- if(!btn||!panel.clientHeight)return;
- const delta=btn.getBoundingClientRect().top-panel.getBoundingClientRect().top;
- if(delta<0||delta+btn.offsetHeight>panel.clientHeight)panel.scrollTop+=delta-panel.clientHeight/2;
+function toggleTasks(button){
+ const id=button.dataset.id;
+ expandedTopic=expandedTopic===id?null:id;
+ for(const control of all('#side .task-toggle')){
+  const open=expandedTopic===control.dataset.id;
+  control.setAttribute('aria-expanded',String(open));
+  document.getElementById(control.getAttribute('aria-controls')).hidden=!open;
+ }
+ showInMenu(button.closest('.topic-group'));
 }
 function choices(f,i,value){
  const multi=f.value.length>1;
@@ -2512,7 +2499,7 @@ const pass=e=>e.type==='check'&&grade(get(e.id),e.v,e.values).every(Boolean);
 const done=t=>historyFor(t).some(pass);
 const pins=new Set((cache.pins||[]).filter(id=>course.some(t=>t.id===id)));
 const positions=new Map();
-let lastStudy=view;
+let lastStudy=view,expandedTopic=view==='learn'?now().id:null;
 function toolbar(reading){
  const t=now(),arr=list(t.u),pinned=pins.has(t.id),step=reading?index:taskIndex();
  return `<div class="between lessonbar">
@@ -2532,7 +2519,10 @@ function menu(open){
  document.body.classList.toggle('menu',open);
  $('[data-act="menu"]').setAttribute('aria-expanded',String(open));
  $('#main').inert=open;
- if(open)($('#side .sel')||$('#side button')).focus();
+ if(open){
+  const target=$('#side .task-list:not([hidden]) [aria-current]')||$('#side .sel')||$('#side .chapter.open button')||$('#side button');
+  target.focus({preventScroll:true});showInMenu(target.closest('.topic-group')||target);
+ }
 }
 function toSection(el){
  el.focus({preventScroll:true});el.scrollIntoView({block:'start'});
@@ -2545,7 +2535,7 @@ function switchView(next,errors=false){
    tip:!$('#quickTip')?.hidden,active:document.activeElement?.matches('#main input,#main textarea')?{id:document.activeElement.id,input:document.activeElement.dataset.input}:null});
  }
  view=next;logFilter=errors?'errors':'all';
- if(view==='reading'||view==='learn'){expanded=now().u;lastStudy=view;save()}
+ if(view==='reading'||view==='learn'){expanded=now().u;lastStudy=view;if(view==='learn')expandedTopic=now().id;save()}
  render();
  const pos=positions.get(keyForView());
  if(pos){
@@ -2590,7 +2580,7 @@ async function sync(load=false){
    const last=events.filter(x=>!get(x.id).mainId).at(-1);
    for(const e of [...remote].reverse()){const k=e.id+'-'+e.v;if(!drafts[k]&&get(e.id))drafts[k]={values:[...e.values],hint:e.hint,note:e.note}}
    if(last&&!cache.id&&!document.activeElement?.matches('input,textarea')&&!location.hash&&!theory&&view==='learn'&&index===0&&!draft().values.some(Boolean)&&!draft().note){setTask(get(last.id),last.v);expanded=now().u;cache.id=last.id;render()}
-   if(view==='learn'||view==='reading'){side();if(view==='learn')refreshPracticeList()}else if(view==='log')render();
+   if(view==='learn'||view==='reading'){side()}else if(view==='log')render();
   }
   while(queue.length){
    const e=queue[0],r=await fetch('/api/journal',{method:'POST',headers:{'content-type':'application/json','X-Study':'korpfin'},body:JSON.stringify(e),signal:AbortSignal.timeout(9000)});
@@ -2602,22 +2592,21 @@ async function sync(load=false){
 }
 function record(type,mini=null){
  const d=mini?drafts[mini.id+'-0']:draft(),e={id:mini?mini.id:activeTask().id,v:mini?0:vr(),at:new Date().toISOString(),key:crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),type,values:[...d.values],note:d.note.trim(),hint:d.hint};
- events.push(e);if(server)queue.push(e);save();side();if(view==='learn')refreshPracticeList();sync();return e
+ events.push(e);if(server)queue.push(e);save();side();sync();return e
 }
 window.addEventListener('online',()=>sync(true));setInterval(()=>{if(server&&queue.length)sync()},24000);
 function side(){
- const stats=totals();
- $('#side').innerHTML=`<div class="prog"><div class="between"><h2>Программа</h2><span class="sm">${Math.round(100*stats.done/course.length)}%</span></div>
+ const stats=totals(),panel=$('#side'),y=panel.scrollTop,pinsOpen=$('.pins')?.open;
+ panel.innerHTML=`<div class="prog"><div class="between"><h2>Программа</h2><span class="sm">${Math.round(100*stats.done/course.length)}%</span></div>
  <progress value="${stats.done}" max="${course.length}" aria-label="Решено основных задач"></progress><div class="sm">Основные задачи · ${stats.done} из ${course.length}</div><div class="sm">Дополнительные · ${additional.filter(done).length} из ${additional.length}</div></div>`+
- (pins.size?`<details class="pins"><summary>${ic('pin')}Закладки · ${pins.size}${ic('down')}</summary>${[...pins].map(id=>`<button data-act="topic" data-id="${id}">${esc(get(id).name)}</button>`).join('')}</details>`:'')+
+ (pins.size?`<details class="pins" ${pinsOpen?'open':''}><summary>${ic('pin')}Закладки · ${pins.size}${ic('down')}</summary>${[...pins].map(id=>`<button data-act="topic" data-id="${id}">${esc(get(id).name)}</button>`).join('')}</details>`:'')+
  units.map((name,i)=>`<div class="chapter ${expanded===i?'open':''}">
  <button class="chap" data-act="unit" data-i="${i}" title="Открыть теорию первого урока">${ic(['bank','clock','trend','pie'][i])}<span>${esc(name)}</span></button>
  <button class="chapter-toggle" data-act="toggleUnit" data-i="${i}" aria-label="Темы раздела «${esc(name)}»" aria-expanded="${expanded===i}">${ic(expanded===i?'up':'down')}</button>
  </div>`+
- (expanded===i?' <div class="topics">'+list(i).map(t=>{
- const active=t===now()&&['reading','learn'].includes(view),ok=done(t),bad=stats.miss.some(e=>e.id===t.id||e.id===t.mini.id||get(e.id)?.lessonId===t.id);
- return `<button data-act="topic" data-id="${t.id}" class="topic ${active?'sel':''}" ${active?'aria-current="step"':''}><span class="dot ${bad?'miss':ok?'done':''}">${bad?'!':ok?ic('check'):''}</span>${esc(t.name)}</button>`}).join('')+'</div>':'')).join('')+
+ (expanded===i?' <div class="topics">'+list(i).map(t=>topicMenu(t,stats)).join('')+'</div>':'')).join('')+
  `<div class="sidefooter"><button data-act="errors">${ic('repeat')}Разобрать ошибки</button><span class="tag">${stats.miss.length}</span></div>`;
+ panel.scrollTop=y;
 }
 function math(x){
  let c=x.c.map(math),s=esc(x.s);
@@ -2644,7 +2633,7 @@ function learn(){
  const last=historyFor(t,v).filter(e=>e.type==='check').at(-1);
  if(!feedback&&last&&JSON.stringify(d.values)===JSON.stringify(last.values))feedback=last;
  const cols=a.data.length%3===0?3:a.data.length%2===0?2:3;
- $('#main').innerHTML=`<div class="practice-layout">${practiceList()}<div class="practice-content">${toolbar(false)}
+ $('#main').innerHTML=`<div class="practice-content">${toolbar(false)}
  <h1>${esc(t.title)}</h1>
  <section class="box" id="exercise"><div class="between exercise-head"><div class="headgroup"><h2>${quiz?'Вопрос':'Задача'}</h2><span class="tag">${t.lessonId?'Доп. задание · №'+t.number:'Вариант '+(v+1)+' из 3'}</span></div>
  ${t.lessonId?'':'<button data-act="variant" class="plain" title="Переключить вариант, сохранив черновик">'+ic('shuffle')+'Другие числа</button>'}</div>
@@ -2662,9 +2651,9 @@ function learn(){
  <details class="work" ${d.note?'open':''}><summary>${ic('edit')}Ход решения и вопрос ${ic('down')}</summary>
  <textarea id="note" maxlength="1600" placeholder="Напиши свои расчёты или задай вопрос по этому шагу…" aria-label="Ход решения и вопрос">${esc(d.note)}</textarea>
  <div class="between"><span class="sm" id="noteState">При проверке текст попадёт в журнал.</span><button class="linebtn" data-act="note">Сохранить в журнал</button></div></details></section>
- <div class="meta"><span>${t.lessonId?'Теория финансов · адаптация':'По мотивам ВШЭ · '+['Отчётность','TVM','Инвестиции','CAPM и WACC'][t.u]} №${t.number}</span><button class="plain" data-act="show">${ic('help')}${solution?'Скрыть разбор':'Показать разбор'}</button></div></div></div>`;
+ <div class="meta"><span>${t.lessonId?'Теория финансов · адаптация':'По мотивам ВШЭ · '+['Отчётность','TVM','Инвестиции','CAPM и WACC'][t.u]} №${t.number}</span><button class="plain" data-act="show">${ic('help')}${solution?'Скрыть разбор':'Показать разбор'}</button></div></div>`;
  if(numeric)mountGrid(d,a);
- revealStep();explain();respond();
+ explain();respond();
  $('#answerForm').onsubmit=e=>{e.preventDefault();check()};
 }
 function respond(){
@@ -2710,7 +2699,7 @@ function check(){
 }
 function goto(t,v){
  if(!t)return;
- setTask(t,v);expanded=t.u;
+ setTask(t,v);expanded=t.u;expandedTopic=now().id;
  feedback=null;theory=hint=solution=false;view=lastStudy='learn';logFilter='all';save();render();window.scrollTo(0,0);$('#main').focus({preventScroll:true});
 }
 function catalog(){
@@ -2863,6 +2852,7 @@ function render(){
  menu(false);
  all('#tabs button').forEach(x=>{x.classList.toggle('active',x.dataset.act===view);x.setAttribute('aria-pressed',x.dataset.act===view)});
  side();syncLabel();
+ showInMenu($('#side .sel')?.closest('.topic-group'));
  $('[data-act="form"]').title='Поиск по формулам (/)';
  if(view==='reading')lecture();else if(view==='learn')learn();else if(view==='form')catalog();else log();
  document.title=$('#main h1').textContent+' · КорпФин';
@@ -2884,7 +2874,7 @@ document.addEventListener('click',async e=>{
  case 'back':switchView(lastStudy);break;
  case 'jump':toSection(document.getElementById(id));break;
  case 'focus':toggleFocus(true);$('[data-act="exitFocus"]').focus({preventScroll:true});break;
- case 'exitFocus':toggleFocus(false);$('[data-act="focus"]')?.focus({preventScroll:true});break;
+ case 'exitFocus':toggleFocus(false);showInMenu($('#side .sel')?.closest('.topic-group'));$('[data-act="focus"]')?.focus({preventScroll:true});break;
  case 'pin':{
   const k=now().id;
   if(pins.has(k))pins.delete(k);else pins.add(k);
@@ -2892,10 +2882,11 @@ document.addEventListener('click',async e=>{
   save();side();toast(pins.has(k)?'Тема в закладках':'Закладка удалена');break;
  }
  case 'go':if(get(id).mainId)goTheory(get(get(id).mainId),true);else goto(get(id),v);break;
- case 'topic':goTheory(get(id));break;
+ case 'topic':expandedTopic=id;goTheory(get(id));break;
+ case 'toggleTasks':toggleTasks(b);break;
  case 'priorReading':goTheory(course[index-1]);break;
  case 'nextReading':goTheory(course[index+1]);break;
- case 'exercise':goto(get(id));break;
+ case 'exercise':goto(get(id),v);break;
  case 'practice':goto(activeTask());break;
  case 'prev':goto(exercises[taskIndex()-1]);break;
  case 'next':goto(exercises[taskIndex()+1]);break;

@@ -93,7 +93,7 @@ const pass=e=>e.type==='check'&&grade(get(e.id),e.v,e.values).every(Boolean);
 const done=t=>historyFor(t).some(pass);
 const pins=new Set((cache.pins||[]).filter(id=>course.some(t=>t.id===id)));
 const positions=new Map();
-let lastStudy=view;
+let lastStudy=view,expandedTopic=view==='learn'?now().id:null;
 function toolbar(reading){
  const t=now(),arr=list(t.u),pinned=pins.has(t.id),step=reading?index:taskIndex();
  return `<div class="between lessonbar">
@@ -113,7 +113,10 @@ function menu(open){
  document.body.classList.toggle('menu',open);
  $('[data-act="menu"]').setAttribute('aria-expanded',String(open));
  $('#main').inert=open;
- if(open)($('#side .sel')||$('#side button')).focus();
+ if(open){
+  const target=$('#side .task-list:not([hidden]) [aria-current]')||$('#side .sel')||$('#side .chapter.open button')||$('#side button');
+  target.focus({preventScroll:true});showInMenu(target.closest('.topic-group')||target);
+ }
 }
 function toSection(el){
  el.focus({preventScroll:true});el.scrollIntoView({block:'start'});
@@ -126,7 +129,7 @@ function switchView(next,errors=false){
    tip:!$('#quickTip')?.hidden,active:document.activeElement?.matches('#main input,#main textarea')?{id:document.activeElement.id,input:document.activeElement.dataset.input}:null});
  }
  view=next;logFilter=errors?'errors':'all';
- if(view==='reading'||view==='learn'){expanded=now().u;lastStudy=view;save()}
+ if(view==='reading'||view==='learn'){expanded=now().u;lastStudy=view;if(view==='learn')expandedTopic=now().id;save()}
  render();
  const pos=positions.get(keyForView());
  if(pos){
@@ -171,7 +174,7 @@ async function sync(load=false){
    const last=events.filter(x=>!get(x.id).mainId).at(-1);
    for(const e of [...remote].reverse()){const k=e.id+'-'+e.v;if(!drafts[k]&&get(e.id))drafts[k]={values:[...e.values],hint:e.hint,note:e.note}}
    if(last&&!cache.id&&!document.activeElement?.matches('input,textarea')&&!location.hash&&!theory&&view==='learn'&&index===0&&!draft().values.some(Boolean)&&!draft().note){setTask(get(last.id),last.v);expanded=now().u;cache.id=last.id;render()}
-   if(view==='learn'||view==='reading'){side();if(view==='learn')refreshPracticeList()}else if(view==='log')render();
+   if(view==='learn'||view==='reading'){side()}else if(view==='log')render();
   }
   while(queue.length){
    const e=queue[0],r=await fetch('/api/journal',{method:'POST',headers:{'content-type':'application/json','X-Study':'korpfin'},body:JSON.stringify(e),signal:AbortSignal.timeout(9000)});
@@ -183,22 +186,21 @@ async function sync(load=false){
 }
 function record(type,mini=null){
  const d=mini?drafts[mini.id+'-0']:draft(),e={id:mini?mini.id:activeTask().id,v:mini?0:vr(),at:new Date().toISOString(),key:crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),type,values:[...d.values],note:d.note.trim(),hint:d.hint};
- events.push(e);if(server)queue.push(e);save();side();if(view==='learn')refreshPracticeList();sync();return e
+ events.push(e);if(server)queue.push(e);save();side();sync();return e
 }
 window.addEventListener('online',()=>sync(true));setInterval(()=>{if(server&&queue.length)sync()},24000);
 function side(){
- const stats=totals();
- $('#side').innerHTML=`<div class="prog"><div class="between"><h2>Программа</h2><span class="sm">${Math.round(100*stats.done/course.length)}%</span></div>
+ const stats=totals(),panel=$('#side'),y=panel.scrollTop,pinsOpen=$('.pins')?.open;
+ panel.innerHTML=`<div class="prog"><div class="between"><h2>Программа</h2><span class="sm">${Math.round(100*stats.done/course.length)}%</span></div>
  <progress value="${stats.done}" max="${course.length}" aria-label="Решено основных задач"></progress><div class="sm">Основные задачи · ${stats.done} из ${course.length}</div><div class="sm">Дополнительные · ${additional.filter(done).length} из ${additional.length}</div></div>`+
- (pins.size?`<details class="pins"><summary>${ic('pin')}Закладки · ${pins.size}${ic('down')}</summary>${[...pins].map(id=>`<button data-act="topic" data-id="${id}">${esc(get(id).name)}</button>`).join('')}</details>`:'')+
+ (pins.size?`<details class="pins" ${pinsOpen?'open':''}><summary>${ic('pin')}Закладки · ${pins.size}${ic('down')}</summary>${[...pins].map(id=>`<button data-act="topic" data-id="${id}">${esc(get(id).name)}</button>`).join('')}</details>`:'')+
  units.map((name,i)=>`<div class="chapter ${expanded===i?'open':''}">
  <button class="chap" data-act="unit" data-i="${i}" title="Открыть теорию первого урока">${ic(['bank','clock','trend','pie'][i])}<span>${esc(name)}</span></button>
  <button class="chapter-toggle" data-act="toggleUnit" data-i="${i}" aria-label="Темы раздела «${esc(name)}»" aria-expanded="${expanded===i}">${ic(expanded===i?'up':'down')}</button>
  </div>`+
- (expanded===i?' <div class="topics">'+list(i).map(t=>{
- const active=t===now()&&['reading','learn'].includes(view),ok=done(t),bad=stats.miss.some(e=>e.id===t.id||e.id===t.mini.id||get(e.id)?.lessonId===t.id);
- return `<button data-act="topic" data-id="${t.id}" class="topic ${active?'sel':''}" ${active?'aria-current="step"':''}><span class="dot ${bad?'miss':ok?'done':''}">${bad?'!':ok?ic('check'):''}</span>${esc(t.name)}</button>`}).join('')+'</div>':'')).join('')+
+ (expanded===i?' <div class="topics">'+list(i).map(t=>topicMenu(t,stats)).join('')+'</div>':'')).join('')+
  `<div class="sidefooter"><button data-act="errors">${ic('repeat')}Разобрать ошибки</button><span class="tag">${stats.miss.length}</span></div>`;
+ panel.scrollTop=y;
 }
 function math(x){
  let c=x.c.map(math),s=esc(x.s);
@@ -225,7 +227,7 @@ function learn(){
  const last=historyFor(t,v).filter(e=>e.type==='check').at(-1);
  if(!feedback&&last&&JSON.stringify(d.values)===JSON.stringify(last.values))feedback=last;
  const cols=a.data.length%3===0?3:a.data.length%2===0?2:3;
- $('#main').innerHTML=`<div class="practice-layout">${practiceList()}<div class="practice-content">${toolbar(false)}
+ $('#main').innerHTML=`<div class="practice-content">${toolbar(false)}
  <h1>${esc(t.title)}</h1>
  <section class="box" id="exercise"><div class="between exercise-head"><div class="headgroup"><h2>${quiz?'Вопрос':'Задача'}</h2><span class="tag">${t.lessonId?'Доп. задание · №'+t.number:'Вариант '+(v+1)+' из 3'}</span></div>
  ${t.lessonId?'':'<button data-act="variant" class="plain" title="Переключить вариант, сохранив черновик">'+ic('shuffle')+'Другие числа</button>'}</div>
@@ -243,9 +245,9 @@ function learn(){
  <details class="work" ${d.note?'open':''}><summary>${ic('edit')}Ход решения и вопрос ${ic('down')}</summary>
  <textarea id="note" maxlength="1600" placeholder="Напиши свои расчёты или задай вопрос по этому шагу…" aria-label="Ход решения и вопрос">${esc(d.note)}</textarea>
  <div class="between"><span class="sm" id="noteState">При проверке текст попадёт в журнал.</span><button class="linebtn" data-act="note">Сохранить в журнал</button></div></details></section>
- <div class="meta"><span>${t.lessonId?'Теория финансов · адаптация':'По мотивам ВШЭ · '+['Отчётность','TVM','Инвестиции','CAPM и WACC'][t.u]} №${t.number}</span><button class="plain" data-act="show">${ic('help')}${solution?'Скрыть разбор':'Показать разбор'}</button></div></div></div>`;
+ <div class="meta"><span>${t.lessonId?'Теория финансов · адаптация':'По мотивам ВШЭ · '+['Отчётность','TVM','Инвестиции','CAPM и WACC'][t.u]} №${t.number}</span><button class="plain" data-act="show">${ic('help')}${solution?'Скрыть разбор':'Показать разбор'}</button></div></div>`;
  if(numeric)mountGrid(d,a);
- revealStep();explain();respond();
+ explain();respond();
  $('#answerForm').onsubmit=e=>{e.preventDefault();check()};
 }
 function respond(){
@@ -291,7 +293,7 @@ function check(){
 }
 function goto(t,v){
  if(!t)return;
- setTask(t,v);expanded=t.u;
+ setTask(t,v);expanded=t.u;expandedTopic=now().id;
  feedback=null;theory=hint=solution=false;view=lastStudy='learn';logFilter='all';save();render();window.scrollTo(0,0);$('#main').focus({preventScroll:true});
 }
 function catalog(){
@@ -444,6 +446,7 @@ function render(){
  menu(false);
  all('#tabs button').forEach(x=>{x.classList.toggle('active',x.dataset.act===view);x.setAttribute('aria-pressed',x.dataset.act===view)});
  side();syncLabel();
+ showInMenu($('#side .sel')?.closest('.topic-group'));
  $('[data-act="form"]').title='Поиск по формулам (/)';
  if(view==='reading')lecture();else if(view==='learn')learn();else if(view==='form')catalog();else log();
  document.title=$('#main h1').textContent+' · КорпФин';
@@ -465,7 +468,7 @@ document.addEventListener('click',async e=>{
  case 'back':switchView(lastStudy);break;
  case 'jump':toSection(document.getElementById(id));break;
  case 'focus':toggleFocus(true);$('[data-act="exitFocus"]').focus({preventScroll:true});break;
- case 'exitFocus':toggleFocus(false);$('[data-act="focus"]')?.focus({preventScroll:true});break;
+ case 'exitFocus':toggleFocus(false);showInMenu($('#side .sel')?.closest('.topic-group'));$('[data-act="focus"]')?.focus({preventScroll:true});break;
  case 'pin':{
   const k=now().id;
   if(pins.has(k))pins.delete(k);else pins.add(k);
@@ -473,10 +476,11 @@ document.addEventListener('click',async e=>{
   save();side();toast(pins.has(k)?'Тема в закладках':'Закладка удалена');break;
  }
  case 'go':if(get(id).mainId)goTheory(get(get(id).mainId),true);else goto(get(id),v);break;
- case 'topic':goTheory(get(id));break;
+ case 'topic':expandedTopic=id;goTheory(get(id));break;
+ case 'toggleTasks':toggleTasks(b);break;
  case 'priorReading':goTheory(course[index-1]);break;
  case 'nextReading':goTheory(course[index+1]);break;
- case 'exercise':goto(get(id));break;
+ case 'exercise':goto(get(id),v);break;
  case 'practice':goto(activeTask());break;
  case 'prev':goto(exercises[taskIndex()-1]);break;
  case 'next':goto(exercises[taskIndex()+1]);break;
