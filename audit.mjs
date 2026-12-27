@@ -141,6 +141,21 @@ function run(cases){
    default:throw Error(trial);
   }
  }
+ function checkNextButton(){
+  const topic=now(),nextTopic=course[course.indexOf(topic)+1];
+  const current=el('#tasks-'+topic.id+' [aria-current="step"]');
+  const next=current.nextElementSibling;
+  const label=next?'Следующая задача':nextTopic?'Теория следующей темы':'К результатам';
+  const button=el('#response .bottom .primary');
+  ok(button.textContent===label&&el('.lessonbar [data-act="next"]').getAttribute('aria-label')===label,'назначение кнопки '+topic.id);
+  button.click();
+  if(next){
+   ok(view==='learn'&&now()===topic&&activeTask().id===next.dataset.id&&vr()===+next.dataset.v,'следующая строка '+topic.id);
+   ok($('#tasks-'+topic.id+' [aria-current="step"][data-id="'+activeTask().id+'"][data-v="'+vr()+'"]'),'подсветка шага');
+  }else if(nextTopic){
+   ok(view==='reading'&&now()===nextTopic&&expanded===nextTopic.u&&$('#meaning')&&!$('#answerForm')&&!selectedExtra&&scrollY===0,'теория после '+topic.id);
+  }else ok(view==='log'&&el('h1').textContent==='Результаты','конец курса');
+ }
  async function testPractice(fits){
   const step=(t,v=0)=>'#tasks-'+ownerOf(t).id+' [data-id="'+t.id+'"][data-v="'+v+'"]';
   const openMenu=()=>{if(innerWidth<=940&&!document.body.classList.contains('menu'))act('menu')};
@@ -154,7 +169,7 @@ function run(cases){
    ok(activeTask()===t&&view==='learn'&&vr()===v,'выбор '+t.id);
    ok(!document.body.classList.contains('menu')&&!$('#main').inert,'закрыть меню');
   };
-  ok(additional.length===20&&exercises.length===45,'число задач');
+  ok(additional.length===20&&practiceSteps.length===95,'число задач');
   const cap=get('F7');
   clean();goTheory(course[0]);openMenu();
   const toggle='.task-toggle[data-id="F7"]';
@@ -208,7 +223,15 @@ function run(cases){
    const before=taskIndex();
    act('prev');ok(taskIndex()===before-1,'предыдущая');act('next');ok(activeTask()===t,'следующая');
    tab('reading');ok(now()===ownerOf(t)&&$('#meaning'),'урок');tab('learn');ok(activeTask()===t,'возврат к упражнению');
+   checkNextButton();fits();
   }
+  clean();goto(course[0],0);
+  ok(el('.lessonbar [data-act="prev"]').disabled,'начало курса');
+  act('next');ok(now()===course[0]&&vr()===1,'стрелка к варианту 2');
+  act('prev');ok(now()===course[0]&&vr()===0,'назад к варианту 1');
+  goto(cap,2);act('next');
+  ok(view==='reading'&&now()===list(1)[0]&&$('#meaning'),'теория следующего раздела');
+  act('practice');ok(view==='learn'&&activeTask()===list(1)[0]&&vr()===0,'старт следующего раздела');
   clean();goto(get('S3'));click('#choice0A');click('#answerForm .primary');
   ok($('.feedback.fail')&&totals().miss.length===1&&$(step(get('S3'))+' .again'),'неверный выбор');
   click('#choice0D');click('#answerForm .primary');ok(done(get('S3'))&&!totals().miss.length,'повторная проверка');
@@ -466,9 +489,10 @@ function run(cases){
       variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',f.value.toFixed(f.digits).replace('.',',')));
       click('#answerForm .primary');ok($('#response .feedback:not(.fail)'),'проверка варианта '+v);fits();
       act('theory');ok(!el('#explain').hidden&&$('#explain .formula'),'формулы задачи');checkInterpretation(el('#explain .formula[open]'),interpretation.metrics[t.refs[0]]);fits();
+      checkNextButton();fits();
      }
      if(i===0){
-      tab('form');fits();
+      goto(t,2);tab('form');fits();
       await testSheet(fits);
       tab('log');fits();await testJournal(fits);await testWorksheet(fits);await testPractice(fits);
      }

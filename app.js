@@ -102,7 +102,7 @@ function toolbar(reading){
  <button class="focusBtn" data-act="focus" title="Скрыть программу">${ic('focus')}Фокус</button>
  <button class="mini" data-act="pin" aria-pressed="${pinned}" title="${pinned?'Удалить закладку':'Добавить закладку'}" aria-label="Закладка">${ic('pin')}</button>
  <button class="mini" data-act="${reading?'priorReading':'prev'}" aria-label="${reading?'Предыдущая тема':'Предыдущая задача'}" ${step===0?'disabled':''}>${ic('left')}</button>
- <button class="mini" data-act="${reading?'nextReading':'next'}" aria-label="${reading?'Следующая тема':'Следующая задача'}" ${step===(reading?course:exercises).length-1?'disabled':''}>${ic('right')}</button>
+ <button class="mini" data-act="${reading?'nextReading':'next'}" aria-label="${reading?'Следующая тема':nextTaskLabel()}" ${step===(reading?course:practiceSteps).length-1?'disabled':''}>${ic('right')}</button>
  </div></div>`;
 }
 function toggleFocus(enable){
@@ -273,11 +273,11 @@ function respond(){
  if(y!==0&&Math.abs(x+y)<.005)why='Значение по модулю совпадает. Проверь знак и то, как сформулирован вопрос.';
  else if(a.fields[0].unit==='%'&&Math.abs(x*100-y)<.005)why='Переведи долю в проценты. Например, для 0,15 в этом поле нужно ввести 15.';
  }
- const canNext=taskIndex()<exercises.length-1;
+ const canNext=taskIndex()<practiceSteps.length-1;
  box.innerHTML=(flags.length?`<div class="feedback ${win?'':'fail'}"><h3>${ic(win?'check':'edit')}${win?'Верно!':flags.length>1?'Верно '+n+' из '+flags.length:'Попробуй ещё раз'}</h3>
  <p>${win?esc(output(t,vr(),[],true)):esc(why)}</p></div>`:'')+
  (solution?`<div class="solution"><h3>Решение по шагам</h3><ol>${a.solution.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${sheetRefs(t)}</div>`:'')+
- (flags.length||solution?`<div class="bottom">${win?`<button class="primary" data-act="${canNext?'next':'log'}">${canNext?'Следующая задача':'К результатам'}</button>`:''}
+ (flags.length||solution?`<div class="bottom">${win?`<button class="primary" data-act="${canNext?'next':'log'}">${nextTaskLabel()}</button>`:''}
  ${solution&&!t.lessonId?'<button data-act="variant" class="link">Решить с другими числами</button>':''}${!win&&flags.length?'<button class="plain" data-act="retry">Исправить ответ</button>':''}</div>`:'');
 }
 function check(){
@@ -482,8 +482,8 @@ document.addEventListener('click',async e=>{
  case 'nextReading':goTheory(course[index+1]);break;
  case 'exercise':goto(get(id),v);break;
  case 'practice':goto(activeTask());break;
- case 'prev':goto(exercises[taskIndex()-1]);break;
- case 'next':goto(exercises[taskIndex()+1]);break;
+ case 'prev':moveTask(-1);break;
+ case 'next':moveTask(1);break;
  case 'menu':menu(!document.body.classList.contains('menu'));break;
  case 'closemenu':menu(false);$('[data-act="menu"]').focus();break;
  case 'unit':goTheory(list(+i)[0]);break;

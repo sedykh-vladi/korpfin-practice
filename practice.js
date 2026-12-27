@@ -1,9 +1,25 @@
-// Topics stay separate from the exercises attached to them.
-const exercises=course.flatMap(t=>[t,...t.extras]);
-const additional=exercises.filter(t=>t.lessonId);
+// The sidebar and both navigation controls follow the same sequence of variants.
+const practiceSteps=course.flatMap(topic=>[topic,...topic.extras].flatMap(task=>
+ task.variants.map((_,v)=>({topic,task,v}))
+));
+const additional=course.flatMap(t=>t.extras);
 const ownerOf=t=>t.lessonId?get(t.lessonId):t;
 const activeTask=()=>selectedExtra?.lessonId===now().id?selectedExtra:now();
-const taskIndex=()=>exercises.indexOf(activeTask());
+function taskIndex(){
+ const current=activeTask(),v=vr();
+ return practiceSteps.findIndex(step=>step.task===current&&step.v===v);
+}
+function nextTaskLabel(){
+ const step=practiceSteps[taskIndex()+1];
+ if(!step)return 'К результатам';
+ return step.topic===now()?'Следующая задача':'Теория следующей темы';
+}
+function moveTask(direction){
+ const step=practiceSteps[taskIndex()+direction];
+ if(!step)return;
+ if(direction>0&&step.topic!==now())goTheory(step.topic);
+ else goto(step.task,step.v);
+}
 const topicRefs=()=>new Set([...activeTask().refs,...now().reading.refs]);
 function setTask(t,v){
  index=course.indexOf(ownerOf(t));
@@ -21,13 +37,13 @@ function topicMenu(t,stats){
  const active=t===now()&&(view==='learn'||view==='reading');
  const open=expandedTopic===t.id;
  const bad=stats.miss.some(e=>e.id===t.id||e.id===t.mini.id||get(e.id)?.lessonId===t.id);
- const steps=[t,...t.extras].flatMap(task=>task.variants.map((_,v)=>{
+ const steps=practiceSteps.filter(step=>step.topic===t).map(({task,v})=>{
   const last=historyFor(task,v).filter(e=>e.type!=='note').at(-1);
   const state=!last?'':pass(last)?'solved':'again';
   const label=task.lessonId?'№'+task.number+' · '+task.name:'Вариант '+(v+1);
   const current=view==='learn'&&task===activeTask()&&v===vr();
   return {task,v,state,label,current};
- }));
+ });
  const count=steps.filter(s=>s.state==='solved').length+' / '+steps.length;
  const listId='tasks-'+t.id;
  return `<div class="topic-group" data-topic="${t.id}">
