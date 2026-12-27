@@ -1,0 +1,36 @@
+name: Проверка практикума
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm test && git diff --exit-code --stat -- index.html
+      - name: Проверить занятия в Chrome
+        run: |
+          set -euo pipefail
+          node audit.mjs > "$RUNNER_TEMP/results.json" &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 5 --retry-connrefused --fail -sS -o /dev/null http://127.0.0.1:41327/
+          google-chrome --headless --disable-gpu --user-data-dir="$RUNNER_TEMP/ux-profile" --dump-dom --virtual-time-budget=90000 http://127.0.0.1:41327/ > "$RUNNER_TEMP/report.html"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const txt=fs.readFileSync(process.env.RUNNER_TEMP+'/results.json','utf8').trim();
+          if(!txt)throw Error('Tests did not finish. Check Chrome output');
+          const {results,extra}=JSON.parse(txt);
+          for(const row of results)console.log('UX-ROW '+JSON.stringify(row));
+          console.log('UX-EXTRA '+JSON.stringify(extra));
+          assert.equal(results.length,190);
+          assert.deepEqual(results.filter(r=>r.error),[]);
+          assert.deepEqual(extra,[]);
+          JS

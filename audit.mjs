@@ -1,0 +1,208 @@
+// Run from the repository root with node audit.mjs after npm run build.
+// The loopback preview injects the runner into a temporary copy only.
+import {createServer} from 'node:http';
+import {randomUUID} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(p,'utf8');
+const token=randomUUID();
+function run(cases){
+ const status=parent.document.querySelector('output'),results=[];
+ const ok=(v,m='несовпадение')=>{if(!v)throw Error(m)};
+ const el=s=>{const x=$(s);ok(x,'нет '+s);return x};
+ const click=s=>el(s).click(),act=k=>click('[data-act="'+k+'"]');
+ const tab=k=>click('#tabs [data-act="'+k+'"]');
+ function fill(s,v){
+  const n=el(s);n.value=String(v);n.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+ const type=k=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
+ const clean=()=>{
+  if($('#modal').open)$('#modal').close();
+  pins.clear();positions.clear();events=[];drafts={};picked={};queue=[];
+  filter=logFilter='all';find='';toggleFocus(false);
+ };
+ function apply(trial,i,t){
+  const reading=t.reading;
+  const correct=()=>variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',f.value.toFixed(f.digits).replace('.',',')));
+  const submit=()=>click('#answerForm .primary');
+  const fail=()=>{correct();fill('[data-input="0"]','-9876543,21');submit();ok($('#response .fail'),'нет ошибки')};
+  const field='[data-input="0"]';
+  switch(trial){
+   case 'route':
+   case 'menu':{
+    if(trial==='menu'){act('menu');ok(el('#side').offsetWidth&&$('#main').inert)}
+    const target=course[(i+7)%course.length];
+    const section='.chap[data-i="'+target.u+'"]';
+    if(el(section).getAttribute('aria-expanded')!=='true')click(section);
+    click('.topics [data-id="'+target.id+'"]');
+    ok(now()===target&&el('.sel').dataset.id===target.id&&el('h1').textContent.includes(target.id==='F4'?'Оборачиваемость':target.title));
+    ok(!document.body.classList.contains('menu')&&!$('#main').inert);
+    if(trial==='menu')ok(!el('#side').offsetWidth);
+    return '→ '+target.id;
+   }
+   case 'jump':{
+    const b=all('.toc button')[i%4];b.click();const id=b.dataset.id;
+    ok(document.activeElement.id===id&&el('#'+id).getBoundingClientRect().top>=el('header').offsetHeight-1,'заголовок перекрыт');
+    return (id==='equations'?el('#'+id):el('#'+id+' h2')).textContent;
+   }
+   case 'filter':{
+    tab('form');click('[data-f="task"]');
+    const ns=new Set([...t.refs,...reading.refs]);
+    ok(el('[data-f="task"]').getAttribute('aria-pressed')==='true'&&all('.formula').length===ns.size&&all('.formula .num').every(n=>ns.has(+n.textContent.slice(1))));
+    return ns.size+' шт.';
+   }
+   case 'find':{
+    tab('form');const n=reading.refs[i%reading.refs.length],q=i%2?'№'+n:ff(n).title;
+    fill('#search',q);
+    ok(all('.formula .num').some(num=>num.textContent==='№'+n),'не найдено '+q);
+    if(i%2)ok(all('.formula').length===1&&$('.formula').open);
+    fill('#search','неттакойформулы');ok($('#formulas .empty'));return '№'+n;
+   }
+   case 'sense':{
+    const p=el('.why');ok(p.textContent===reading.why&&p.offsetTop<el('.equation').offsetTop);
+    return 'Вопрос перед формулой';
+   }
+   case 'example':ok(el('#example > p').textContent===t.example&&el('.insight p').textContent===reading.interpret);return 'Вывод совпал';
+   case 'step':act('practice');ok(view==='learn'&&now()===t&&el('.question').textContent===variant().q);return 'Условие совпало';
+   case 'warm':
+    fill('#quickValue',reading.value.toFixed(t.mini.variants[0].fields[0].digits).replace('.',','));click('#quick .primary');
+    ok($('#quickFeedback .feedback:not(.fail)')&&done(t.mini)&&totals().done===0);return '1 разминка, 0 задач';
+   case 'return':{
+    tab('learn');fill(field,'17,04');fill('#note','Тест '+i);
+    el(field).focus();const y=scrollY;tab('form');act('back');
+    ok(el(field).value==='17,04'&&el('#note').value==='Тест '+i&&Math.abs(scrollY-y)<3&&document.activeElement===el(field),'возврат');
+    return 'Ответ, фокус и запись';
+   }
+   case 'pin':
+    act('pin');ok(pins.has(t.id));act(i===course.length-1?'priorReading':'nextReading');
+    click('.pins summary');click('.pins button');ok(now()===t);act('pin');ok(!pins.size&&!$('.pins'));return 'Добавлена и снята';
+   case 'hint':tab('learn');fill(field,'7,9');act('hint');ok(!el('#hint').hidden);act('hint');ok(el('#hint').hidden&&el(field).value==='7,9');return 'Ответ сохранён';
+   case 'details':{
+    const card=all('.lf')[i%reading.refs.length];
+    const details=card.querySelector('details'),summary=details.querySelector('summary');
+    const before=details.offsetHeight;
+    ok(!details.open&&!!details.querySelector('.legend').textContent.trim(),'до нажатия');
+    summary.click();
+    ok(details.open&&details.offsetHeight>before&&card.querySelector('.equation').offsetWidth,'раскрытие обозначений');
+    summary.click();
+    ok(!details.open&&details.offsetHeight===before&&card.querySelector('.equation').offsetWidth,'сворачивание обозначений');
+    return card.querySelector('.num').textContent;
+   }
+   case 'reveal':
+    tab('learn');ok(!$('.solution'),'решение открыто заранее');act('show');ok(all('.solution li').length===variant().solution.length,'не все шаги');act('show');ok(!$('.solution'),'решение не закрылось');return 'Разбор скрыт';
+   case 'focus':
+    act('focus');ok(document.body.classList.contains('focused')&&!el('#side').offsetWidth&&el('.exitFocus').offsetWidth);
+    type('Escape');ok(!document.body.classList.contains('focused')&&now()===t);return 'Esc → урок';
+   case 'retry':
+    tab('learn');fail();act('retry');ok(document.activeElement===el(field));correct();submit();
+    ok(!totals().miss.length&&done(t)&&!$('.fail'));return 'Ошибка исправлена';
+   case 'field':
+    tab('learn');correct();fill(field,'abc');submit();ok(el('#notice').textContent&&!events.length);
+    fill(field,'1,2');submit();ok(events.length===1&&el('.field span').textContent===variant().fields[0].unit);return 'Ввод проверен';
+   case 'repeat':
+    tab('learn');fail();act('variant');fail();act('errors');
+    ok(all('.entry').length===2,'пропущен вариант');
+    click('.entry [data-v="1"]');ok(now()===t&&vr()===1);correct();submit();act('errors');
+    ok(all('.entry').length===1&&el('.entry [data-v="0"]'));return '2 ошибки → 1';
+   case 'share':
+    fill('#quickNote','Тестовый вопрос '+i);act('share');ok(el('#modal').open&&el('#report').value.includes('Тестовый вопрос '+i));act('close');ok(!$('#modal').open);return 'Вопрос в отчёте';
+   case 'keyboard':
+    type('/');ok(document.activeElement===el('#search'));type('Escape');ok(now()===t&&document.activeElement===el('#main'));return '/ → Esc';
+   case 'cycle':{
+    const days=10+i%51;fill('#days',days);
+    ok(el('#debt').textContent===2*days+' млн ₽'&&el('#ccc').textContent===days+10+' дн.'&&el('#cashEffect').textContent.includes((days===30?2:2*Math.abs(days-30))+' млн ₽'));return days+' дн.';
+   }
+   case 'read':{
+    const p=el('#meaning > p'),probe=document.createElement('span');
+    probe.style.cssText='display:block;width:72ch;position:absolute;visibility:hidden';p.append(probe);
+    const limit=probe.offsetWidth;probe.remove();ok(p.offsetWidth<=limit+1&&document.documentElement.scrollWidth<=innerWidth);return p.offsetWidth+' px';
+   }
+   case 'feedback':
+    for(const mode of ['learn','log','form','reading']){
+     tab(mode);ok(all('#tabs [aria-pressed=true]').length===1&&el('#tabs .active').dataset.act===mode&&document.title.startsWith(el('h1').textContent));
+    }
+    return '4 раздела';
+   case 'choice':tab('learn');act('variant');ok(now()===t&&vr()===1&&el('.question').textContent===t.variants[1].q&&JSON.stringify(t.variants[0].data)!==JSON.stringify(variant().data));return 'Вариант 2';
+   case 'progress':tab('learn');correct();submit();ok(el('progress').value===1&&el('progress').max===25&&done(t));return '1 / 25';
+   case '-feed':
+   case '-art':{
+    const p=el('#meaning'),top=p.offsetTop,block=document.createElement('section');
+    block.className='box';block.textContent=trial==='-feed'?'Новости курса':'Иллюстрация к теме';
+    block.style.minHeight=trial==='-art'?'174px':'96px';p.before(block);
+    const delta=p.offsetTop-top;block.remove();ok(delta>0&&p.offsetTop===top);return '+'+delta+' px';
+   }
+   case '-wall':
+   case '-promo':{
+    const box=el('#quick'),n=box.querySelectorAll('button').length;
+    const dup=(trial==='-wall'?el('.toc'):el('#quick .primary')).cloneNode(true);
+    box.prepend(dup);const count=box.querySelectorAll('button').length-n;
+    dup.remove();ok(count>0&&box.querySelectorAll('button').length===n);return '+'+count+' к числу кнопок';
+   }
+   default:throw Error(trial);
+  }
+ }
+ async function iterate(){
+  for(const [i,row] of cases.entries()){
+   const width=row.trial==='menu'?390:(row.trial==='focus'||row.trial==='read'||i%2===0?1180:390);
+   frameElement.width=width;void frameElement.offsetWidth;
+   const t=row.trial==='cycle'?get('F4'):course[i%course.length];
+   const r={i,lesson:t.id,width};
+   status.textContent=(i+1)+' / '+cases.length+' · '+row.name+' · '+row.note;
+   try{
+    clean();goTheory(t);ok(innerWidth===width,'ширина '+innerWidth);
+    r.detail=apply(row.trial,i,t);
+    ok(document.documentElement.scrollWidth<=innerWidth+1,'переполнение '+document.documentElement.scrollWidth);
+   }catch(e){r.error=e.message}
+   results.push(r);
+   if(i%5===0)await new Promise(resolve=>setTimeout(resolve,10));
+  }
+  const extra=[];
+  for(const width of [320,390,768,1024,1366]){
+   frameElement.width=width;void frameElement.offsetWidth;
+   for(const [i,t] of course.entries()){
+    try{
+     clean();goTheory(t);
+     const fits=()=>ok(document.documentElement.scrollWidth<=innerWidth+1,'ширина '+document.documentElement.scrollWidth+' в '+view);
+     fits();apply('example',i,t);apply('details',i,t);apply('warm',i,t);fits();apply('reveal',i,t);fits();
+     for(let v=0;v<3;v++){
+      goto(t,v);fits();
+      variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',f.value.toFixed(f.digits).replace('.',',')));
+      click('#answerForm .primary');ok($('#response .feedback:not(.fail)'),'проверка варианта '+v);fits();
+      act('theory');ok(!el('#explain').hidden&&$('#explain .formula'),'формулы задачи');fits();
+     }
+     if(i===0){tab('form');fits();tab('log');fits()}
+    }catch(e){extra.push([width,t.id,e.message])}
+    if(i%10===0)await new Promise(resolve=>setTimeout(resolve,10));
+   }
+  }
+  const errors=results.filter(r=>r.error);
+  clean();goTheory(course[0]);frameElement.width=1180;
+  status.textContent='Готово · '+(results.length-errors.length)+' / '+cases.length+' · дополнительные ошибки '+extra.length;
+  parent.document.querySelector('pre').textContent=JSON.stringify({errors,extra},null,1);
+  await fetch('/results/'+token,{method:'POST',body:JSON.stringify({results,extra})});
+ }
+ iterate().catch(e=>status.textContent=e.message);
+}
+const shell='<!doctype html><meta charset="utf-8"><title>КорпФин · Проверка</title><style>body{font:16px system-ui}iframe{display:block;border:0;height:800px}output{position:sticky;top:0;background:white;display:block}</style><output>Подготовка</output><pre></pre><iframe src="/test"></iframe>';
+createServer(async(req,res)=>{
+ res.setHeader('Cache-Control','no-store');
+ res.setHeader('Content-Type','text/html; charset=utf-8');
+ const path=req.url;
+ if(path==='/results/'+token&&req.method==='POST'){
+  let data='';for await(const part of req){data+=part;if(data.length>80000){res.writeHead(413);res.end();return}}
+  const {results,extra}=JSON.parse(data);
+  console.log(JSON.stringify({results,extra}));res.end();return;
+ }
+ if(path==='/')return res.end(shell);
+ if(path==='/index.html'||path==='/research.html')return res.end(read(path.slice(1)));
+ if(path==='/test'){
+  const report=read('research.html');
+  const cases=JSON.parse(report.split('<script id="sources" type="application/json">')[1].split('</script>')[0]);
+  const driver='const token='+JSON.stringify(token)+';('+run.toString()+')('+JSON.stringify(cases).replaceAll('<','\\u003c')+');';
+  const page=read('index.html').replace('korpfin-practice-v1-', 'audit-'+token+'-')
+    .replace('localStorage.getItem(storage)',"null")
+    .replace('localStorage.setItem(storage,JSON.stringify','void(storage,JSON.stringify');
+  return res.end(page.replace('</body>',()=>'<script>'+driver+'</script></body>'));
+ }
+ if(path==='/mobile')return res.end('<iframe width="390" height="844" src="/index.html"></iframe>');
+ res.writeHead(404);res.end();
+}).listen(41327,'127.0.0.1',()=>console.error('http://127.0.0.1:41327/'));
