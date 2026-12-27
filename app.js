@@ -121,7 +121,7 @@ function switchView(next,errors=false){
  const keyForView=()=>view+'-'+(view==='reading'?now().id:key());
  if(view==='reading'||view==='learn'){
   lastStudy=view;
-  positions.set(keyForView(),{y:scrollY,open:all('#main details').map(d=>d.open),days:$('#days')?.value,
+  positions.set(keyForView(),{y:scrollY,open:all('#main details').map(d=>d.open),
    tip:!$('#quickTip')?.hidden,active:document.activeElement?.matches('#main input,#main textarea')?{id:document.activeElement.id,input:document.activeElement.dataset.input}:null});
  }
  view=next;logFilter=errors?'errors':'all';
@@ -130,7 +130,6 @@ function switchView(next,errors=false){
  const pos=positions.get(keyForView());
  if(pos){
   all('#main details').forEach((el,i)=>{if(pos.open[i]!=null)el.open=pos.open[i]});
-  if($('#days')&&pos.days){$('#days').value=pos.days;recalc()}
   if($('#quickTip')&&pos.tip){$('#quickTip').hidden=false;$('#quickHint').setAttribute('aria-expanded','true')}
  }
  window.scrollTo(0,pos?.y||0);

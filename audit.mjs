@@ -40,7 +40,7 @@ function run(cases){
     return '→ '+target.id;
    }
    case 'jump':{
-    const b=all('.toc button')[i%4];b.click();const id=b.dataset.id;
+    const b=all('.toc button')[i%5];b.click();const id=b.dataset.id;
     ok(document.activeElement.id===id&&el('#'+id).getBoundingClientRect().top>=el('header').offsetHeight-1,'заголовок перекрыт');
     return (id==='equations'?el('#'+id):el('#'+id+' h2')).textContent;
    }
@@ -174,6 +174,40 @@ function run(cases){
   ok(entries.length===intended.length&&entries.every((n,i)=>n.textContent===intended[i]&&n.offsetHeight>0&&n.scrollWidth<=n.clientWidth+1),'пояснение или ширина текста');
   ok(Boolean(container.querySelector('.takeaway-risk'))===Boolean(item.risk),'маркировка риска');
  }
+ function checkDiagram(t,fits){
+  const panel=el('#scheme');
+  const valid=()=>{
+   fits();
+   ok(panel.scrollWidth<=panel.clientWidth+2,'ширина схемы '+panel.scrollWidth+'/'+panel.clientWidth);
+   ok(!/NaN|undefined|Infinity/.test(panel.innerText)&&el('.d-graphic').offsetHeight>0,'отображение схемы');
+  };
+  click('#resetDiagram');valid();
+  const first=el('.d-result').innerText;
+  const inputs=all('#scheme input[type=range]');
+  ok(inputs.length===(t.id==='F4'?3:1),'число ползунков');
+  for(const input of inputs){
+   fill('#'+input.id,input.min);valid();
+   const low=el('.d-result').innerText;
+   fill('#'+input.id,input.max);valid();
+   ok(low!==el('.d-result').innerText,'нет пересчёта '+input.id);
+   click('#resetDiagram');ok(el('.d-result').innerText===first,'сброс');
+  }
+  if(t.id==='F4'){
+   click('[data-preset="1"]');valid();
+   ok(el('#ccc').textContent==='40 дн.'&&el('#labNwc').textContent==='80 млн ₽','изменение базы');
+   click('[data-preset="2"]');valid();
+   ok(el('#ccc').textContent==='−15 дн.'&&el('#labOc').textContent==='55 дн.','деньги до оплаты');
+   fill('#payDays',55);valid();
+   ok(el('#ccc').textContent==='0 дн.'&&el('.time-block.coincide'),'нулевой цикл');
+   fill('#stockDays',35);fill('#days',45);tab('form');act('back');
+   ok(el('#payDays').value==='55'&&el('#stockDays').value==='35'&&el('#days').value==='45'&&el('#ccc').textContent==='25 дн.','переход к справочнику');
+   click('#resetDiagram');
+   const b=el('#scheme .sheet-picker[data-n="142"]'),a=el('.lf .sheet-picker[data-n="142"]');
+   const initial=a.getAttribute('aria-pressed');b.click();
+   ok(a.getAttribute('aria-pressed')!==initial&&a.getAttribute('aria-pressed')===b.getAttribute('aria-pressed'),'выбор из схемы');
+   a.click();ok(b.getAttribute('aria-pressed')===initial,'возврат в схему');
+  }
+ }
  function checkLesson(t,fits){
   checkInterpretation(el('.lesson-reading'),interpretation.lessons[t.id]);
   for(const [index,card] of all('#meaning .lf').entries()){
@@ -265,7 +299,7 @@ function run(cases){
     try{
      clean();goTheory(t);
      const fits=()=>ok(document.documentElement.scrollWidth<=innerWidth+1,'ширина '+document.documentElement.scrollWidth+' в '+view);
-     fits();checkLesson(t,fits);apply('example',i,t);apply('details',i,t);apply('warm',i,t);fits();apply('reveal',i,t);fits();
+     fits();checkDiagram(t,fits);checkLesson(t,fits);apply('example',i,t);apply('details',i,t);apply('warm',i,t);fits();apply('reveal',i,t);fits();
      for(let v=0;v<3;v++){
       goto(t,v);fits();
       variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',f.value.toFixed(f.digits).replace('.',',')));
