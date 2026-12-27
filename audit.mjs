@@ -169,7 +169,14 @@ function run(cases){
       click('#answerForm .primary');ok($('#response .feedback:not(.fail)'),'проверка варианта '+v);fits();
       act('theory');ok(!el('#explain').hidden&&$('#explain .formula'),'формулы задачи');fits();
      }
-     if(i===0){tab('form');fits();tab('log');fits()}
+     if(i===0){
+      tab('form');fits();
+      const link=el('.sheet-link');
+      ok(link.download==='Мой_выбор_А4.pdf'&&link.href.startsWith('data:application/pdf;base64,JVBERi0')&&link.offsetWidth>0,'ссылка на PDF');
+      click('[data-f="my"]');fits();
+      ok(el('.sheet-link').href===link.href&&all('.formula').length===97,'подборка PDF');
+      tab('log');fits();
+     }
     }catch(e){extra.push([width,t.id,e.message])}
     if(i%10===0)await new Promise(resolve=>setTimeout(resolve,10));
    }

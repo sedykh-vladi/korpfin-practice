@@ -8,6 +8,13 @@ export default {async fetch(req,env){
   const scope=student?encodeURIComponent(student).replace(/'/g,'%27'):'guest';
   return new Response(page.replace('__SCOPE__',()=>scope),{headers:{...headers,'content-type':'text/html; charset=utf-8'}});
  }
+ if(url.pathname==='/selected-a4.pdf'){
+  if(!student)return new Response(null,{status:401,headers});
+  if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405,headers:{...headers,allow:'GET, HEAD'}});
+  const body=req.method==='HEAD'?null:Uint8Array.from(atob(sheet),ch=>ch.charCodeAt(0));
+  return new Response(body,{headers:{...headers,'content-type':'application/pdf',
+   'content-disposition':`attachment; filename="KorpFin-A4.pdf"; filename*=UTF-8''${encodeURIComponent('Мой_выбор_А4.pdf')}`}});
+ }
  if(url.pathname!=='/api/journal')return json({error:'Not found'},404);
  if(!student)return json({error:'Sign in'},401);
  try{
