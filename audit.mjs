@@ -140,6 +140,34 @@ function run(cases){
    default:throw Error(trial);
   }
  }
+ async function testWorksheet(fits){
+  clean();goTheory(course[0]);
+   await openSheet();fill('#cellA1','9');fill('#cellB1','4');fill('#cellC1','=A1-B1');click('#gridSend');
+   ok(el('#quickValue').value==='5','разминка из таблицы');fits();
+   goto(course[0],0);await openSheet();fits();
+   ok(el('#cellB1').value==='12','исходное значение');
+   fill('#cellC1','=-SUM(B1:B2)+B3');
+   ok(el('#cellC1').value==='-13','формула ввода');
+   fill('#cellB1','20');ok(el('#cellC1').value==='-21','пересчёт');
+   fill('#cellB1','12');el('#cellC1').focus();click('#gridSend');
+   ok(el('[data-input="0"]').value==='-13','ответ из таблицы');
+   click('#gridNote');ok(el('#note').value.includes('=-SUM(B1:B2)+B3'),'ход решения');
+   click('#answerForm .primary');ok(done(course[0]),'проверка вычислений');
+   tab('form');act('back');ok(el('#cellC1').value==='-13','возврат из справочника');
+   goto(course[0],1);await openSheet();ok(el('#cellC1').value==='','другой вариант');
+   goto(course[0],0);ok(el('#cellC1').value==='-13','сохранение варианта');
+   fill('#cellD1','=D1');ok(el('#gridSend').disabled&&el('#gridValue').textContent.includes('Цикл'),'циклическая ссылка');
+   goto(course[2],0);await openSheet();
+   fill('#cellC1','=15%');el('#gridTarget').value='5';el('#gridTarget').dispatchEvent(new Event('change'));
+   click('#gridSend');ok(el('[data-input="5"]').value==='15','перенос процентов');fits();
+   click('#gridScale');click('#gridSend');ok(el('[data-input="5"]').value==='0,15','перенос без масштаба');
+   click('#gridMore');ok(el('#cellD17'),'новые строки');
+ }
+ async function openSheet(){
+  if(!el('#gridPanel').open)click('#gridPanel > summary');
+  if(!$('#cellA1'))await new Promise(resolve=>setTimeout(resolve,10));
+  ok($('#cellA1'),'открытие таблицы');
+ }
  async function iterate(){
   for(const [i,row] of cases.entries()){
    const width=row.trial==='menu'?390:(row.trial==='focus'||row.trial==='read'||i%2===0?1180:390);
@@ -175,7 +203,7 @@ function run(cases){
       ok(link.download==='Мой_выбор_А4.pdf'&&link.href.startsWith('data:application/pdf;base64,JVBERi0')&&link.offsetWidth>0,'ссылка на PDF');
       click('[data-f="my"]');fits();
       ok(el('.sheet-link').href===link.href&&all('.formula').length===97,'подборка PDF');
-      tab('log');fits();
+      tab('log');fits();await testWorksheet(fits);
      }
     }catch(e){extra.push([width,t.id,e.message])}
     if(i%10===0)await new Promise(resolve=>setTimeout(resolve,10));

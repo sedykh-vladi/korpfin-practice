@@ -37,6 +37,7 @@ function lecture(){
  <section class="box reading" id="example" tabindex="-1"><h2>Разберём пример</h2><p>${esc(t.example)}</p><div class="insight"><b>Что это значит</b><p>${esc(x.interpret)}</p></div>${t.id==='F4'?cycle():''}</section>
  <section class="box reading" id="warmup" tabindex="-1"><div class="between"><h2>Проверь себя</h2><span class="tag">Разминка</span></div>
  <p>${esc(x.question)}</p>
+ ${gridPanel(d)}
  <form id="quick"><div class="answers single"><div class="inputs"><label class="input"><span class="field"><input id="quickValue" aria-label="Ответ на разминку" autocomplete="off" maxlength="40" type="text" inputmode="decimal" placeholder="Введи ответ" value="${esc(d.values[0])}"><span>${esc(x.unit)}</span></span></label></div>
  <div class="actions"><button type="submit" class="primary">Проверить</button><button type="button" class="plain" id="quickHint" aria-controls="quickTip" aria-expanded="false">${ic('bulb')}Подсказка</button></div></div></form>
  <div id="quickTip" class="hint" hidden>${esc(x.tip)}</div><div id="quickFeedback" aria-live="polite"></div>
@@ -44,6 +45,7 @@ function lecture(){
  <textarea id="quickNote" maxlength="1600" placeholder="Какой шаг остался непонятным?" aria-label="Вопрос по теории">${esc(d.note)}</textarea>
  <button class="linebtn" id="askAboutTheory">Сохранить в журнал</button><p class="sm" id="askStatus" role="status"></p></details></section>
  <div class="between afterread"><button class="primary" data-act="practice">Перейти к задаче</button><span class="sm">Разминка не влияет на счёт основных задач</span></div>`;
+ mountGrid(d,u,true);
  if(t.id==='F4'){recalc();$('#days').oninput=recalc}
  const input=$('#quickValue'),box=$('#quickFeedback');
  function message(e){

@@ -101,3 +101,32 @@ main:focus,.reading:focus,.reading .fhead:focus{outline:none}
 .sheet-link small{display:block;color:#4f5c80;font-size:.815rem;font-weight:450;margin-top:2px}
 .sheet-link:hover{background:#e2e7ff;border-color:#95a6ff}
 @media(max-width:520px){.sheet-link{width:100%;padding:10px 14px}.catalog-head{gap:12px;margin:12px 0 15px}}
+/* Scratch work stays with this variant's draft. */
+#gridPanel{border:1px solid #d6def5;border-radius:12px;background:#f7f9ff;margin:0 0 18px;min-width:0}
+#gridPanel>summary{padding:13px 15px;color:#3248bd;font-size:.95rem;font-weight:600}
+#gridPanel[open]>summary{padding-bottom:10px}
+#gridBody{min-width:0;padding:0 13px 10px}
+.gridTop,.gridActions,.gridTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gridTop{border:1px solid #d8deee;background:white;border-radius:9px 9px 0 0;padding:5px 10px;gap:7px;min-height:44px}
+.gridTop b{font-size:.875rem;min-width:30px;color:#354ac4}.gridTop>span{font:italic 1rem Georgia,serif;color:#556684}
+.gridTop input{flex:1 1 116px;font-size:1rem;border:0;border-radius:5px;padding:5px 7px;background:#f5f7fc}
+.gridTop output{font-size:.88rem;font-weight:600;overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}
+.gridScroll{max-height:274px;overflow:auto;overscroll-behavior:contain;border:1px solid #d8deee;border-top:0;border-radius:0 0 9px 9px;background:#fff}
+.gridScroll table{width:100%;min-width:484px;border-spacing:0;table-layout:fixed;font-size:.84rem;font-variant-numeric:tabular-nums}
+.gridScroll col:first-child{width:34px}.gridScroll col:nth-child(2){width:34%}
+.gridScroll th,.gridScroll td{padding:0;border:solid #e2e7f2;border-width:0 1px 1px 0}
+.gridScroll th{height:30px;color:#4f607b;position:sticky;background:#edf1fb;z-index:1;font-size:.8rem;font-weight:550}
+.gridScroll thead th{top:0}.gridScroll tr th:first-child{left:0}.gridScroll thead th:first-child{z-index:2}
+.gridScroll input{height:36px;border:none;border-radius:0;padding:6px 9px;display:block;font:inherit;scroll-margin:32px 0 0 35px;text-overflow:ellipsis}
+.gridScroll input.numeric{text-align:right}.gridScroll input.computed{color:#145c49;background:#f0faf6}
+.gridScroll input[aria-invalid=true]{color:var(--red);background:#fff1e9}
+.gridScroll input.selected{background:#edf1ff;box-shadow:inset 0 0 0 1px #8e9df5}
+.gridScroll input:focus{box-shadow:inset 0 0 0 2px var(--blue);background:#fff;text-align:left;color:var(--ink);text-overflow:clip}
+.gridActions{justify-content:flex-end;margin-top:11px}
+.gridActions select{flex:1;min-width:110px;max-width:100%;font-size:.875rem;border:1px solid #d6deeb;border-radius:8px;padding:9px;background:white}
+#gridPercent{font-size:.85rem;white-space:nowrap}#gridScale{width:auto;accent-color:var(--blue)}
+#gridSend{min-height:40px;padding:8px 13px;color:#3146ba;border-color:#c5d0fd;overflow-wrap:anywhere}
+.gridTools{gap:15px;margin-top:6px}.gridTools button,.gridHelp summary{min-height:34px;font-size:.845rem}.gridTools button:last-child{margin-left:auto}
+.gridHelp{border-top:1px solid #dce3f2;margin-top:5px;padding-top:4px}.gridHelp summary{color:#415395}
+#gridBody .gridHelp p{margin:5px 0 10px;font-size:.875rem;line-height:1.55;color:#36435c;overflow-wrap:anywhere}
+@media(max-width:600px){#gridBody{padding-inline:7px}.gridScroll input,.gridActions select{font-size:1rem}.gridTools{gap:4px 11px}.gridActions{gap:8px}.gridActions select{flex-basis:100%}.gridTop{padding:5px 7px;gap:5px}.gridScroll table{min-width:460px}}
