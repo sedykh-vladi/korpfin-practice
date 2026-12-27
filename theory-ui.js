@@ -1,6 +1,6 @@
 function lectureFormula(n){
  const f=ff(n);
- return `<article class="lf"><div class="between"><div><span class="num">№${n}</span> <b>${esc(f.title)}</b></div><span class="sub">${esc(f.ref)}</span></div>
+ return `<article class="lf"><div class="between"><div><span class="num">№${n}</span> <b>${esc(f.title)}</b><div class="sub">${esc(f.ref)}</div></div>${sheetButton(n)}</div>
  <div class="equation">${f.eq.map(x=>'<div>'+math(x)+'</div>').join('')}</div>
  <details><summary>Что означают буквы ${ic('down')}</summary><div class="legend">${f.legend.split('  ').map(x=>'<div>'+fmt(x)+'</div>').join('')}</div></details></article>`;
 }
@@ -34,7 +34,7 @@ function lecture(){
  <div class="box reading" id="meaning" tabindex="-1"><div class="between"><h2>Краткая теория</h2><span class="sub">Слайды ${x.slides}</span></div>
  ${x.body.split('|').map(p=>'<p>'+esc(p)+'</p>').join('')}
  <h2 class="fhead" id="equations" tabindex="-1">Формулы из лекции</h2>${x.refs.map(lectureFormula).join('')}</div>
- <section class="box reading" id="example" tabindex="-1"><h2>Разберём пример</h2><p>${esc(t.example)}</p><div class="insight"><b>Что это значит</b><p>${esc(x.interpret)}</p></div>${t.id==='F4'?cycle():''}</section>
+ <section class="box reading" id="example" tabindex="-1"><h2>Разберём пример</h2><p>${esc(t.example)}</p><div class="insight"><b>Что это значит</b><p>${esc(x.interpret)}</p></div>${t.id==='F4'?cycle():''}${sheetRefs(m)}</section>
  <section class="box reading" id="warmup" tabindex="-1"><div class="between"><h2>Проверь себя</h2><span class="tag">Разминка</span></div>
  <p>${esc(x.question)}</p>
  ${gridPanel(d)}
@@ -50,9 +50,9 @@ function lecture(){
  const input=$('#quickValue'),box=$('#quickFeedback');
  function message(e){
   const ok=pass(e);
-  box.innerHTML=`<div class="feedback ${ok?'':'fail'}"><h3>${ok?'Верно!':'Проверь расчёт'}</h3><p>${esc(ok?x.calculation:x.tip)}</p></div>`+
+  box.innerHTML=`<div class="feedback ${ok?'':'fail'}"><h3>${ok?'Верно!':'Проверь расчёт'}</h3><p>${esc(ok?x.calculation:x.tip)}</p>${ok?sheetRefs(m):''}</div>`+
     (ok?'':`<button class="link bottom" id="quickShow">Показать решение</button>`);
-  if(!ok)$('#quickShow').onclick=()=>{if(!historyFor(m).some(e=>e.type==='show'||pass(e)))record('show',m);box.insertAdjacentHTML('beforeend','<div class="solution">'+esc(x.calculation)+'</div>');$('#quickShow').remove()};
+  if(!ok)$('#quickShow').onclick=()=>{if(!historyFor(m).some(e=>e.type==='show'||pass(e)))record('show',m);box.insertAdjacentHTML('beforeend','<div class="solution">'+esc(x.calculation)+sheetRefs(m)+'</div>');$('#quickShow').remove()};
  }
  if(last&&d.values[0]===last.values[0])message(last);
  input.oninput=()=>{d.values[0]=input.value;box.textContent='';save()};

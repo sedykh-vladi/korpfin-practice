@@ -205,8 +205,8 @@ function math(x){
  return '<span class="'+x.k+'"><span>'+c[0]+'</span>'+(x.k==='sum'?'<i>∑</i>':'')+'<span>'+c[1]+'</span></span>';
 }
 function formula(f,opened=false){
- return `<details class="formula" ${opened?'open':''}><summary><span class="num">№${f.n}</span> ${esc(f.title)} ${ic('down')}</summary><div class="equation">${f.eq.map(x=>'<div>'+math(x)+'</div>').join('')}</div>
- <div class="legend">${f.legend.split('  ').map(x=>'<div>'+fmt(x)+'</div>').join('')}</div>${f.note?'<p class="sm">'+fmt(f.note)+'</p>':''}<div class="sub">${esc(f.ref)}${f.chosen?' · Подборка':''}</div></details>`;
+ return `<div class="formula-row" data-n="${f.n}">${sheetButton(f.n)}<details class="formula" ${opened?'open':''}><summary><span class="num">№${f.n}</span> ${esc(f.title)} ${ic('down')}</summary><div class="equation">${f.eq.map(x=>'<div>'+math(x)+'</div>').join('')}</div>
+ <div class="legend">${f.legend.split('  ').map(x=>'<div>'+fmt(x)+'</div>').join('')}</div>${f.note?'<p class="sm">'+fmt(f.note)+'</p>':''}<div class="sub">${esc(f.ref)}</div></details></div>`;
 }
 function explain(){
  const t=now();
@@ -261,7 +261,7 @@ function respond(){
  const canNext=index<course.length-1;
  box.innerHTML=(flags.length?`<div class="feedback ${win?'':'fail'}"><h3>${ic(win?'check':'edit')}${win?'Верно!':flags.length>1?'Верно '+n+' из '+flags.length:'Попробуй ещё раз'}</h3>
  <p>${win?esc(output(t,vr(),[],true)):esc(why)}</p></div>`:'')+
- (solution?`<div class="solution"><h3>Решение по шагам</h3><ol>${a.solution.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol></div>`:'')+
+ (solution?`<div class="solution"><h3>Решение по шагам</h3><ol>${a.solution.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${sheetRefs(t)}</div>`:'')+
  (flags.length||solution?`<div class="bottom">${win?`<button class="primary" data-act="${canNext?'next':'log'}">${canNext?'Следующая задача':'К результатам'}</button>`:''}
  ${solution?'<button data-act="variant" class="link">Решить с другими числами</button>':''}${!win&&flags.length?'<button class="plain" data-act="retry">Исправить ответ</button>':''}</div>`:'');
 }
@@ -281,18 +281,33 @@ function goto(t,v){
 function catalog(){
  $('#main').innerHTML=`<button class="link" data-act="back">${ic('left')}${lastStudy==='learn'?'К задаче':'К уроку'} · ${esc(now().name)}</button>
  <div class="catalog-head"><h1>Формулы</h1>
- <a class="sheet-link" href="__SHEET_URL__" download="Мой_выбор_А4.pdf">
- ${ic('download')}<span>Скачать шпаргалку А4<small>97 выбранных формул · PDF</small></span></a></div>
+ <button type="button" class="sheet-link" data-act="sheetDownload">
+ ${ic('download')}<span>Скачать шпаргалку А4<small></small></span></button></div>
+ <div class="sheet-manage"><div class="sheet-actions">
+ <button data-act="sheetAll">Выбрать все ${sheetIds.length}</button>
+ <button data-act="sheetClear">Очистить шпаргалку</button>
+ <button data-act="sheetReset">Вернуть исходные ${sheetDefaults.length}</button>
+ <button data-act="sheetUndo" hidden>Отменить изменение</button>
+ </div><p class="sm" id="sheetInfo"></p></div>
  <div class="searchbox">${ic('search')}<input type="search" id="search" aria-label="Поиск формул" placeholder="Номер, показатель или обозначение" value="${esc(find)}" aria-keyshortcuts="/"></div>
- <div class="filters">${[['all','Все · '+formulas.length],['my','Подборка · 97'],['task','К текущей задаче · '+new Set([...now().refs,...now().reading.refs]).size]].map(([k,label])=>`<button class="${filter===k?'active':''}" aria-pressed="${filter===k}" data-act="filter" data-f="${k}">${label}</button>`).join('')}</div>
- <p id="matches" role="status" class="sm"></p><div class="box formulaList" id="formulas"></div>`;showFormulas();
+ <div class="filters">${[['all','Все · '+formulas.length],['my','В шпаргалке'],['rest','Не в шпаргалке'],['task','К текущей задаче · '+new Set([...now().refs,...now().reading.refs]).size]].map(([k,label])=>`<button class="${filter===k?'active':''}" aria-pressed="${filter===k}" data-act="filter" data-f="${k}">${label}</button>`).join('')}</div>
+ <p id="matches" role="status" class="sm"></p><div class="box formulaList" id="formulas"></div>`;
+ sheetCount();showFormulas();
 }
 function showFormulas(){
  const norm=x=>String(x).toLowerCase().replaceAll('ё','е').replace(/№/g,'').trim(),query=norm(find);
- const filtered=formulas.filter(f=>(filter==='all'||(filter==='my'?f.chosen:[...now().refs,...now().reading.refs].includes(f.n)))&&
- (!query||(/^\d+$/.test(query)?+query===f.n:norm(f.title+' '+f.legend+' '+f.note).includes(query))));
+ const relevant=new Set([...now().refs,...now().reading.refs]);
+ const filtered=formulas.filter(f=>{
+  if(filter==='task'&&!relevant.has(f.n))return false;
+  if(filter==='my'&&!sheetSelection.has(f.n))return false;
+  if(filter==='rest'&&sheetSelection.has(f.n))return false;
+  return !query||(/^\d+$/.test(query)?+query===f.n:norm(f.title+' '+f.legend+' '+f.note).includes(query));
+ });
  $('#matches').textContent='Найдено формул · '+filtered.length;
- $('#formulas').innerHTML=filtered.length?filtered.map(f=>formula(f,filtered.length===1)).join(''):'<div class="empty">Совпадений нет. Попробуй номер или другое обозначение.</div>';
+ let empty='Совпадений нет. Измени запрос или фильтр.';
+ if(!query&&filter==='my')empty='Шпаргалка пуста. Открой все формулы и нажми «Добавить».';
+ if(!query&&filter==='rest')empty='Все формулы уже в шпаргалке.';
+ $('#formulas').innerHTML=filtered.length?filtered.map(f=>formula(f,filtered.length===1)).join(''):'<div class="empty">'+empty+'</div>';
 }
 
 function date(e){return new Date(e.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
@@ -308,7 +323,7 @@ function log(){
  return `<article class="box entry"><div class="between"><h3>${esc(t.title)}</h3><span class="tag ${e.type==='check'?ok?'good':'bad':''}">${statusOf(e,t)}</span></div>
  <div class="sub">${date(e)} · Вариант ${e.v+1}${e.hint?' · С подсказкой':''}${opened&&e.type==='check'?' · После разбора':''}</div>
  ${e.values.some(Boolean)?'<p>'+esc(output(t,e.v,e.values))+'</p>':''}${e.note?'<p><b>Запись</b> · '+esc(e.note)+'</p>':''}
- <details><summary>Условие и решение ${ic('down')}</summary><p>${esc(t.mainId?a.q:a.intro+' '+a.data.map(z=>z.join(' — ')).join(', ')+'. '+a.q)}</p><p>${esc(a.solution.join('\n'))}</p></details>
+ <details><summary>Условие и решение ${ic('down')}</summary><p>${esc(t.mainId?a.q:a.intro+' '+a.data.map(z=>z.join(' — ')).join(', ')+'. '+a.q)}</p><p>${esc(a.solution.join('\n'))}</p>${sheetRefs(t)}</details>
  <button class="link" data-act="go" data-id="${t.id}" data-v="${e.v}">Открыть задачу</button></article>`;
  }).join(''):`<div class="box empty"><h2>${logFilter==='errors'?'Нет задач на повторение':logFilter==='notes'?'В журнале пока нет записей':'Здесь появятся твои решения'}</h2><p>${logFilter==='errors'?'Сюда попадут задачи с ошибкой или открытым разбором до верного ответа.':logFilter==='notes'?'В задаче раскрой «Ход решения и вопрос» и сохрани текст в журнал.':'Реши задачу и нажми «Проверить», чтобы сохранить первую попытку.'}</p><button class="primary" data-act="learn">К обучению</button></div>`}`;
 }
@@ -360,6 +375,8 @@ document.addEventListener('click',async e=>{
  const {act,id,v,i,f}=b.dataset;
  if(['reading','learn','form','log','errors'].includes(act)){switchView(act==='errors'?'log':act,act==='errors');return}
  switch(act){
+ case 'sheetToggle':case 'sheetClear':case 'sheetAll':case 'sheetReset':case 'sheetUndo':updateSheet(b);break;
+ case 'sheetDownload':downloadSheet();break;
  case 'back':switchView(lastStudy);break;
  case 'jump':toSection(document.getElementById(id));break;
  case 'focus':toggleFocus(true);$('[data-act="exitFocus"]').focus({preventScroll:true});break;
@@ -418,4 +435,4 @@ document.addEventListener('keydown',e=>{
  }
 });
 matchMedia('(max-width:940px)').addEventListener('change',()=>menu(false));
-render();sync(true);
+initSheet();render();sync(true);

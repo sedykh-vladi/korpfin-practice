@@ -27,10 +27,25 @@ const {parse,grade}=new Function(fs.readFileSync('common.js','utf8')+'\nreturn {
 const ask=(x,user='test')=>worker.fetch(new Request('https://unit.test/api/journal',{method:x?'POST':'GET',body:x?JSON.stringify(x):undefined,headers:{...(user?{'oai-authenticated-user-id':user}:{}),'content-type':'application/json','X-Study':'korpfin'}}),env);
 const sheetFile=fs.readFileSync('assets/selected-a4.pdf');
 const offlinePage=fs.readFileSync('index.html','utf8');
-assert(offlinePage.includes('href="data:application/pdf;base64,'+sheetFile.toString('base64')+'" download="Мой_выбор_А4.pdf"'));
+assert(offlinePage.includes('data-act="sheetDownload"')&&!offlinePage.includes('data:application/pdf;base64,'));
+const makePDF=new Function(fs.readFileSync('sheet-pdf.js','utf8')+'\nreturn createSheetPDF;')();
+const sheetData=JSON.parse(fs.readFileSync('assets/sheet-data.json','utf8'));
+const sheetFont=JSON.parse(fs.readFileSync('assets/sheet-font.json','utf8'));
+assert.throws(()=>makePDF([],sheetData,sheetFont),/Пустая/);
+for(const set of [...catalog.map(f=>[f]),catalog.slice(0,5),catalog.filter((_,i)=>i%5===1),catalog.filter(f=>f.chosen),catalog]){
+ const doc=Buffer.from(makePDF(set,sheetData,sheetFont)).toString('latin1');
+ assert(doc.startsWith('%PDF-1.4')&&doc.endsWith('%%EOF\n'));
+ assert(doc.includes('/MediaBox [0 0 841.89 595.28]')&&doc.includes('/Count 1'));
+ const nums=[];
+ for(const [,hex] of doc.matchAll(/Tm <([a-f0-9]+)> Tj ET/g)){
+  const line=Array.from(Buffer.from(hex,'hex'),n=>sheetFont.chars[n-32]).join('');
+  if(/^№\d+$/.test(line))nums.push(+line.slice(1));
+ }
+ assert.deepEqual(nums.sort((a,b)=>a-b),set.map(f=>f.n).sort((a,b)=>a-b));
+}
 const getPage=(path,method='GET',user='test')=>worker.fetch(new Request('https://unit.test'+path,{method,headers:user?{'oai-authenticated-user-id':user}:{}}),env);
 const live=await (await getPage('/')).text();
-assert(live.includes('href="/selected-a4.pdf" download="Мой_выбор_А4.pdf"'));
+assert(live.includes('data-act="sheetDownload"')&&live.includes('function createSheetPDF('));
 assert(!live.includes('data:application/pdf;base64,'));
 const sheetPath='/selected-a4.pdf',pdf=await getPage(sheetPath);
 assert.equal(pdf.status,200);
@@ -40,7 +55,7 @@ assert.deepEqual(Buffer.from(await pdf.arrayBuffer()),sheetFile);
 assert.equal((await getPage(sheetPath,'HEAD')).body,null);
 assert.equal((await getPage(sheetPath,'GET',null)).status,401);
 assert.equal((await getPage(sheetPath,'POST')).status,405);
-console.log('Selected A4 PDF verified online and offline');
+console.log('Selected A4 PDF verified online and offline for 110 single formulas and mixed sets');
 let count=0,nfields=0;
 for(const t of course.flatMap(x=>[x,x.mini])){
  assert(t.refs.every(n=>catalog.some(x=>x.n===n)));
