@@ -141,6 +141,58 @@ function run(cases){
    default:throw Error(trial);
   }
  }
+ async function testPractice(fits){
+  const step=t=>'.task-list [data-id="'+t.id+'"]';
+  const openTasks=()=>{if(!el('.task-drawer').open)click('.task-drawer>summary')};
+  const pick=t=>{
+   openTasks();
+   const group=el('.task-group[data-topic="'+ownerOf(t).id+'"]');
+   if(!group.open)group.querySelector('summary').click();
+   click(step(t));ok(activeTask()===t&&view==='learn','выбор '+t.id);
+  };
+  ok(additional.length===20&&exercises.length===45,'число задач');
+  for(const t of additional){
+   clean();goto(ownerOf(t),2);fill('#note','основная');
+   openTasks();fits();
+   ok(el('.task-drawer').getBoundingClientRect().right<=innerWidth+1,'список вышел за край');
+   if(innerWidth>=1180)ok(el('.task-drawer').getBoundingClientRect().left>el('#exercise').getBoundingClientRect().right,'панель справа');
+   pick(t);fits();ok(el('h1').textContent===t.title&&vr()===0&&!$('[data-act="variant"]'),t.id+' заголовок');
+   const a=variant(),submit=()=>click('#answerForm .primary');
+   submit();ok(!events.length&&el('#notice').textContent,'пустой ответ');
+   const numeric=a.fields.some(f=>!f.options);
+   ok(Boolean($('#gridPanel'))===numeric,'наличие таблицы '+t.id);
+   if(numeric){
+    await openSheet();fits();
+    ok(el('#gridBody').textContent.includes('В ответ'),'таблица');
+    ok(all('#gridTarget option').length<=a.fields.filter(f=>!f.options).length,'только числовые поля');
+    click('#gridPanel summary');
+   }
+   fill('#note','запись '+t.id);
+   a.fields.forEach((f,i)=>{
+    if(!f.options)fill('[data-input="'+i+'"]',f.value.toFixed(f.digits).replace('.',','));
+    else for(const ch of f.value)click('#choice'+i+ch);
+   });
+   const correct=[...draft().values];
+   act('hint');submit();fits();
+   ok(done(t)&&!done(now())&&totals().done===0&&el(step(t)+' .solved')&&$('.feedback:not(.fail)'),t.id+' проверка и прогресс');
+   act('show');ok(el('.solution').textContent.includes(a.solution[0]),t.id+' разбор');
+   act('theory');ok($('#explain .formula')&&el('#explain .num').textContent==='№'+t.refs[0],t.id+' формулы');fits();
+   pick(ownerOf(t));ok(vr()===2&&el('#note').value==='основная','черновик основной');
+   pick(t);ok(el('#note').value==='запись '+t.id&&JSON.stringify(draft().values)===JSON.stringify(correct),'черновик '+t.id);
+   tab('log');ok(el('.entry').textContent.includes(t.title),'журнал '+t.id);
+   click('.entry [data-act="go"]');ok(activeTask()===t&&el('#note').value==='запись '+t.id,'переход из журнала');
+   const before=taskIndex();
+   act('prev');ok(taskIndex()===before-1,'предыдущая');act('next');ok(activeTask()===t,'следующая');
+   tab('reading');ok(now()===ownerOf(t)&&$('#meaning'),'урок');tab('learn');ok(activeTask()===t,'возврат к упражнению');
+  }
+  clean();goto(get('S3'));click('#choice0A');click('#answerForm .primary');
+  ok($('.feedback.fail')&&totals().miss.length===1&&$(step(get('S3'))+' .again'),'неверный выбор');
+  click('#choice0D');click('#answerForm .primary');ok(done(get('S3'))&&!totals().miss.length,'повторная проверка');
+  ok(report().includes('материалов'),'описание ответа в отчёте');
+  const copy=JSON.stringify({format:journalFormat,events});events=[];
+  ok(readJournal(copy).length===2,'импорт тестовых вопросов');
+  clean();
+ }
  function testMenu(t){
   const show=()=>{if(innerWidth<=940)act('menu')};
   function atStart(topic){
@@ -369,7 +421,7 @@ function run(cases){
      if(i===0){
       tab('form');fits();
       await testSheet(fits);
-      tab('log');fits();await testJournal(fits);await testWorksheet(fits);
+      tab('log');fits();await testJournal(fits);await testWorksheet(fits);await testPractice(fits);
      }
     }catch(e){extra.push([width,t.id,e.message])}
     if(i%10===0)await new Promise(resolve=>setTimeout(resolve,10));

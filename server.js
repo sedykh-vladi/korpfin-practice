@@ -26,7 +26,7 @@ export default {async fetch(req,env){
   if(!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('X-Study')!=='korpfin'||(req.headers.has('origin')&&req.headers.get('origin')!==url.origin))return json({},403);
   const text=await req.text();if(text.length>10000)return json({},413);
   let e;try{e=JSON.parse(text)}catch{return json({},400)}
-  const t=course.find(x=>x.id===e?.id)||course.find(x=>x.mini.id===e?.id)?.mini;
+  const t=course.find(x=>x.id===e?.id)||course.find(x=>x.mini.id===e?.id)?.mini||course.flatMap(x=>x.extras).find(x=>x.id===e?.id);
   if(!t||!Number.isInteger(e.v)||e.v<0||e.v>=t.variants.length||!['check','note','show'].includes(e.type)||
     typeof e.key!=='string'||!/^[a-z0-9-]{12,70}$/.test(e.key)||typeof e.at!=='string'||isNaN(Date.parse(e.at))||
     typeof e.note!=='string'||e.note.length>1600||!Array.isArray(e.values)||e.values.length!==t.variants[e.v].fields.length||

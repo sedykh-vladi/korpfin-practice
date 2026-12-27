@@ -62,7 +62,7 @@ function mountGrid(d,task,mini=false){
    <thead><tr><th></th><th scope="col">A${mini?'':' · Показатель'}</th><th scope="col">B${mini?'':' · Дано'}</th><th scope="col">C</th><th scope="col">D</th></tr></thead>
    <tbody>${Array.from({length:g.rows},(_,i)=>row(i+1)).join('')}</tbody></table></div>
    <div class="gridActions">
-   ${task.fields.length>1?`<select aria-label="Куда перенести результат" id="gridTarget">${task.fields.map((f,i)=>`<option value="${i}">${esc(f.name)}</option>`).join('')}</select>`:''}
+   ${task.fields.filter(f=>!f.options).length>1?`<select aria-label="Куда перенести результат" id="gridTarget">${task.fields.map((f,i)=>f.options?'':`<option value="${i}">${esc(f.name)}</option>`).join('')}</select>`:''}
    <label id="gridPercent"><input type="checkbox" id="gridScale"> Доля × 100</label>
    <button type="button" class="linebtn" id="gridSend"></button></div>
    <div class="gridTools"><button type="button" class="plain" id="gridMore">+ Строки</button>
