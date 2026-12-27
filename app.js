@@ -79,14 +79,15 @@ const ic=name=>`<svg class="ic ${name}" viewBox="0 0 24 24" fill="none" stroke="
 all('[data-icon]').forEach(x=>x.insertAdjacentHTML('afterbegin',ic(x.dataset.icon)));
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const fmt=s=>esc(s).replace(/\*\s*([^*]+?)\s*\*/g,'<b>$1</b>').replace(/_\{([^}]+)\}/g,'<sub>$1</sub>').replace(/\^\{([^}]+)\}/g,'<sup>$1</sup>');
-const questions=course.flatMap(t=>[t,t.mini]);
+const questions=course.flatMap(t=>[t,t.mini,...t.extras]);
 const get=id=>questions.find(t=>t.id===id), list=u=>course.filter(t=>t.u===u),ff=n=>formulas.find(f=>f.n===n);
 const scope='__SCOPE__',server=location.protocol!=='file:'&&scope!=='offline'&&scope!=='public',storage='korpfin-practice-v1-'+scope;
 let stored=true,online=false,syncing=false,cache={};
 try{cache=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch{stored=false}
-let events=cache.events||[],queue=cache.queue||[],drafts=cache.drafts||{},picked=cache.picked||{},index=get(cache.id)?course.findIndex(t=>t.id===cache.id):0;
+let events=cache.events||[],queue=cache.queue||[],drafts=cache.drafts||{},picked=cache.picked||{},index=Math.max(0,course.findIndex(t=>t.id===cache.id));
+let selectedExtra=get(cache.extraId)?.lessonId===course[index].id?get(cache.extraId):null;
 let view=cache.view==='learn'?'learn':'reading',expanded=course[index].u,filter='all',logFilter='all',find='',theory=false,solution=false,hint=false,feedback=null,timer;
-const now=()=>course[index],vr=()=>picked[now().id]||0,variant=()=>now().variants[vr()],key=()=>now().id+'-'+vr(),draft=()=>drafts[key()]??={values:variant().fields.map(()=>''),note:'',hint:false};
+const now=()=>course[index],vr=()=>picked[activeTask().id]||0,variant=()=>activeTask().variants[vr()],key=()=>activeTask().id+'-'+vr(),draft=()=>drafts[key()]??={values:variant().fields.map(()=>''),note:'',hint:false};
 const historyFor=(t,v)=>events.filter(e=>e.id===t.id&&(v===undefined||e.v===v));
 const pass=e=>e.type==='check'&&grade(get(e.id),e.v,e.values).every(Boolean);
 const done=t=>historyFor(t).some(pass);
@@ -94,14 +95,14 @@ const pins=new Set((cache.pins||[]).filter(id=>course.some(t=>t.id===id)));
 const positions=new Map();
 let lastStudy=view;
 function toolbar(reading){
- const t=now(),arr=list(t.u),pinned=pins.has(t.id);
+ const t=now(),arr=list(t.u),pinned=pins.has(t.id),step=reading?index:taskIndex();
  return `<div class="between lessonbar">
- <div class="trail"><span>${units[t.u]}</span>${ic('right')}${reading?'Тема':'Задача'} ${arr.indexOf(t)+1} из ${arr.length}</div>
+ <div class="trail"><span>${units[t.u]}</span>${ic('right')}Тема ${arr.indexOf(t)+1} из ${arr.length}</div>
  <div class="arrows row">
  <button class="focusBtn" data-act="focus" title="Скрыть программу">${ic('focus')}Фокус</button>
  <button class="mini" data-act="pin" aria-pressed="${pinned}" title="${pinned?'Удалить закладку':'Добавить закладку'}" aria-label="Закладка">${ic('pin')}</button>
- <button class="mini" data-act="${reading?'priorReading':'prev'}" aria-label="${reading?'Предыдущая тема':'Предыдущая задача'}" ${index===0?'disabled':''}>${ic('left')}</button>
- <button class="mini" data-act="${reading?'nextReading':'next'}" aria-label="${reading?'Следующая тема':'Следующая задача'}" ${index===course.length-1?'disabled':''}>${ic('right')}</button>
+ <button class="mini" data-act="${reading?'priorReading':'prev'}" aria-label="${reading?'Предыдущая тема':'Предыдущая задача'}" ${step===0?'disabled':''}>${ic('left')}</button>
+ <button class="mini" data-act="${reading?'nextReading':'next'}" aria-label="${reading?'Следующая тема':'Следующая задача'}" ${step===(reading?course:exercises).length-1?'disabled':''}>${ic('right')}</button>
  </div></div>`;
 }
 function toggleFocus(enable){
@@ -146,7 +147,7 @@ function totals(){
  return {done:course.filter(done).length,miss:[...latest.values()].filter(e=>!pass(e)),checks};
 }
 function save(){
- try{localStorage.setItem(storage,JSON.stringify({events,queue,drafts,picked,pins:[...pins],view:lastStudy,id:now().id}));stored=true}catch{stored=false}
+ try{localStorage.setItem(storage,JSON.stringify({events,queue,drafts,picked,pins:[...pins],view:lastStudy,id:now().id,extraId:selectedExtra?.id}));stored=true}catch{stored=false}
  syncLabel();
 }
 function syncLabel(){
@@ -169,8 +170,8 @@ async function sync(load=false){
    events=[...new Map([...events,...remote.filter(e=>get(e.id))].map(e=>[e.key,e])).values()].sort((a,b)=>a.at.localeCompare(b.at));
    const last=events.filter(x=>!get(x.id).mainId).at(-1);
    for(const e of [...remote].reverse()){const k=e.id+'-'+e.v;if(!drafts[k]&&get(e.id))drafts[k]={values:[...e.values],hint:e.hint,note:e.note}}
-   if(last&&!cache.id&&!document.activeElement?.matches('input,textarea')&&!location.hash&&!theory&&view==='learn'&&index===0&&!draft().values.some(Boolean)&&!draft().note){index=course.indexOf(get(last.id));picked[last.id]=last.v;expanded=now().u;cache.id=last.id;render()}
-   if(view==='learn'||view==='reading')side();else if(view==='log')render();
+   if(last&&!cache.id&&!document.activeElement?.matches('input,textarea')&&!location.hash&&!theory&&view==='learn'&&index===0&&!draft().values.some(Boolean)&&!draft().note){setTask(get(last.id),last.v);expanded=now().u;cache.id=last.id;render()}
+   if(view==='learn'||view==='reading'){side();if(view==='learn')refreshPracticeList()}else if(view==='log')render();
   }
   while(queue.length){
    const e=queue[0],r=await fetch('/api/journal',{method:'POST',headers:{'content-type':'application/json','X-Study':'korpfin'},body:JSON.stringify(e),signal:AbortSignal.timeout(9000)});
@@ -181,21 +182,21 @@ async function sync(load=false){
  }catch{online=false}finally{syncing=false;save()}
 }
 function record(type,mini=null){
- const d=mini?drafts[mini.id+'-0']:draft(),e={id:mini?mini.id:now().id,v:mini?0:vr(),at:new Date().toISOString(),key:crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),type,values:[...d.values],note:d.note.trim(),hint:d.hint};
- events.push(e);if(server)queue.push(e);save();side();sync();return e
+ const d=mini?drafts[mini.id+'-0']:draft(),e={id:mini?mini.id:activeTask().id,v:mini?0:vr(),at:new Date().toISOString(),key:crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),type,values:[...d.values],note:d.note.trim(),hint:d.hint};
+ events.push(e);if(server)queue.push(e);save();side();if(view==='learn')refreshPracticeList();sync();return e
 }
 window.addEventListener('online',()=>sync(true));setInterval(()=>{if(server&&queue.length)sync()},24000);
 function side(){
  const stats=totals();
  $('#side').innerHTML=`<div class="prog"><div class="between"><h2>Программа</h2><span class="sm">${Math.round(100*stats.done/course.length)}%</span></div>
- <progress value="${stats.done}" max="${course.length}" aria-label="Решено основных задач"></progress><div class="sm">Решено ${stats.done} из ${course.length} задач</div></div>`+
+ <progress value="${stats.done}" max="${course.length}" aria-label="Решено основных задач"></progress><div class="sm">Основные задачи · ${stats.done} из ${course.length}</div><div class="sm">Дополнительные · ${additional.filter(done).length} из ${additional.length}</div></div>`+
  (pins.size?`<details class="pins"><summary>${ic('pin')}Закладки · ${pins.size}${ic('down')}</summary>${[...pins].map(id=>`<button data-act="topic" data-id="${id}">${esc(get(id).name)}</button>`).join('')}</details>`:'')+
  units.map((name,i)=>`<div class="chapter ${expanded===i?'open':''}">
  <button class="chap" data-act="unit" data-i="${i}" title="Открыть теорию первого урока">${ic(['bank','clock','trend','pie'][i])}<span>${esc(name)}</span></button>
  <button class="chapter-toggle" data-act="toggleUnit" data-i="${i}" aria-label="Темы раздела «${esc(name)}»" aria-expanded="${expanded===i}">${ic(expanded===i?'up':'down')}</button>
  </div>`+
  (expanded===i?' <div class="topics">'+list(i).map(t=>{
- const active=t===now()&&['reading','learn'].includes(view),ok=done(t),bad=stats.miss.some(e=>e.id===t.id||e.id===t.mini.id);
+ const active=t===now()&&['reading','learn'].includes(view),ok=done(t),bad=stats.miss.some(e=>e.id===t.id||e.id===t.mini.id||get(e.id)?.lessonId===t.id);
  return `<button data-act="topic" data-id="${t.id}" class="topic ${active?'sel':''}" ${active?'aria-current="step"':''}><span class="dot ${bad?'miss':ok?'done':''}">${bad?'!':ok?ic('check'):''}</span>${esc(t.name)}</button>`}).join('')+'</div>':'')).join('')+
  `<div class="sidefooter"><button data-act="errors">${ic('repeat')}Разобрать ошибки</button><span class="tag">${stats.miss.length}</span></div>`;
 }
@@ -216,24 +217,25 @@ function explain(){
  $('#explain').hidden=!theory;
  $('#theory').setAttribute('aria-expanded',theory);
  $('#theory').innerHTML=(theory?'Свернуть':'Формулы и пример')+ic(theory?'up':'down');
- $('#explain').innerHTML=theory?`<p>${esc(t.idea)}</p><h3>Пример с другими числами</h3><p>${esc(t.example)}</p>${t.refs.map((n,i)=>formula(ff(n),i===0)).join('')}`:'';
+ $('#explain').innerHTML=theory?`<p>${esc(t.idea)}</p><h3>Пример с другими числами</h3><p>${esc(t.example)}</p>${activeTask().refs.map((n,i)=>formula(ff(n),i===0)).join('')}`:'';
 }
 function learn(){
- const t=now(),v=vr(),a=variant(),d=draft(),single=a.fields.length===1;
+ const t=activeTask(),v=vr(),a=variant(),d=draft(),single=a.fields.length===1;
+ const numeric=a.fields.some(f=>!f.options),quiz=!numeric;
  const last=historyFor(t,v).filter(e=>e.type==='check').at(-1);
  if(!feedback&&last&&JSON.stringify(d.values)===JSON.stringify(last.values))feedback=last;
  const cols=a.data.length%3===0?3:a.data.length%2===0?2:3;
- $('#main').innerHTML=`${toolbar(false)}
+ $('#main').innerHTML=`<div class="practice-layout">${practiceList()}<div class="practice-content">${toolbar(false)}
  <h1>${esc(t.title)}</h1>
- <section class="box" id="exercise"><div class="between"><div class="headgroup"><h2>Задача</h2><span class="tag">Вариант ${v+1} из 3</span></div>
- <button data-act="variant" class="plain" title="Переключить вариант, сохранив черновик">${ic('shuffle')}Другие числа</button></div>
- <p class="intro">${esc(a.intro)}</p><div class="facts" style="--cols:${cols}">${a.data.map(([label,value])=>`<div class="fact"><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('')}</div>
+ <section class="box" id="exercise"><div class="between exercise-head"><div class="headgroup"><h2>${quiz?'Вопрос':'Задача'}</h2><span class="tag">${t.lessonId?'Доп. задание · №'+t.number:'Вариант '+(v+1)+' из 3'}</span></div>
+ ${t.lessonId?'':'<button data-act="variant" class="plain" title="Переключить вариант, сохранив черновик">'+ic('shuffle')+'Другие числа</button>'}</div>
+ <p class="intro">${esc(a.intro)}</p>${a.assumption?'<p class="clarification"><b>Уточнение.</b> '+esc(a.assumption)+'</p>':''}<div class="facts" style="--cols:${cols}">${a.data.map(([label,value])=>`<div class="fact"><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('')}</div>
  <p class="question">${esc(a.q)}</p>
- ${gridPanel(d)}
- <form id="answerForm" novalidate><div class="answers ${single?'single':''}"><div class="inputs">
- ${a.fields.map((f,i)=>`<label class="input">${single?'':esc(f.name)}<span class="field"><input autocomplete="off" type="text" inputmode="${f.value<0?'text':'decimal'}" aria-label="${esc(f.name)}" maxlength="40" aria-describedby="field${i} notice" data-input="${i}" value="${esc(d.values[i])}" placeholder="${single?'Введи ответ':'Ответ'}"><span>${esc(f.unit)}</span></span><em id="field${i}" hidden></em></label>`).join('')}</div>
+ ${numeric?gridPanel(d):''}
+ <form id="answerForm" novalidate><div class="answers ${single&&numeric?'single':''}"><div class="inputs">
+ ${a.fields.map((f,i)=>f.options?choices(f,i,d.values[i]):`<label class="input">${single?'':esc(f.name)}<span class="field"><input autocomplete="off" type="text" inputmode="${f.value<0?'text':'decimal'}" aria-label="${esc(f.name)}" maxlength="40" aria-describedby="field${i} notice" data-input="${i}" value="${esc(d.values[i])}" placeholder="${single?'Введи ответ':'Ответ'}"><span>${esc(f.unit)}</span></span><em id="field${i}" hidden></em></label>`).join('')}</div>
  <div class="actions"><button type="submit" class="primary">Проверить</button><button type="button" class="plain" data-act="hint" id="hintBtn" aria-controls="hint" aria-expanded="${hint}">${ic('bulb')}Подсказка</button></div></div>
- <div id="notice" role="alert"></div>${a.fields.some(f=>!Number.isInteger(f.value))||a.fields.some(f=>f.unit==='%')?`<p class="rounding">Округляй в конце до ${a.fields.some(f=>f.digits===3)?'трёх':'двух'} знаков.${a.fields.some(f=>f.unit==='%')?' Для 12% введи 12.':''}</p>`:''}</form>
+ <div id="notice" role="alert"></div>${a.fields.some(f=>!f.options&&!Number.isInteger(f.value))||a.fields.some(f=>f.unit==='%')?`<p class="rounding">Округляй в конце до ${a.fields.some(f=>f.digits===3)?'трёх':'двух'} знаков.${a.fields.some(f=>f.unit==='%')?' Для 12% введи 12.':''}</p>`:''}</form>
  <div class="hint" id="hint" ${hint?'':'hidden'}>${esc(t.hint)}</div>
  <div id="response" aria-live="polite"></div>
  <button id="theory" data-act="theory" class="link" aria-controls="explain"></button>
@@ -241,44 +243,55 @@ function learn(){
  <details class="work" ${d.note?'open':''}><summary>${ic('edit')}Ход решения и вопрос ${ic('down')}</summary>
  <textarea id="note" maxlength="1600" placeholder="Напиши свои расчёты или задай вопрос по этому шагу…" aria-label="Ход решения и вопрос">${esc(d.note)}</textarea>
  <div class="between"><span class="sm" id="noteState">При проверке текст попадёт в журнал.</span><button class="linebtn" data-act="note">Сохранить в журнал</button></div></details></section>
- <div class="meta"><span>По мотивам ВШЭ · ${['Отчётность','TVM','Инвестиции','CAPM и WACC'][t.u]} №${t.number}</span><button class="plain" data-act="show">${ic('help')}${solution?'Скрыть разбор':'Показать разбор'}</button></div>`;
- mountGrid(d,a);explain();respond();
+ <div class="meta"><span>${t.lessonId?'Теория финансов · адаптация':'По мотивам ВШЭ · '+['Отчётность','TVM','Инвестиции','CAPM и WACC'][t.u]} №${t.number}</span><button class="plain" data-act="show">${ic('help')}${solution?'Скрыть разбор':'Показать разбор'}</button></div></div></div>`;
+ if(numeric)mountGrid(d,a);
+ revealStep();explain();respond();
  $('#answerForm').onsubmit=e=>{e.preventDefault();check()};
 }
 function respond(){
- const a=variant(),t=now(),box=$('#response');
+ const a=variant(),t=activeTask(),box=$('#response');
  let flags=feedback?grade(t,vr(),feedback.values):[],win=flags.length&&flags.every(Boolean),n=flags.filter(Boolean).length;
- all('[data-input]').forEach((el,i)=>{
+ all('[data-input]').forEach(el=>{
+  const i=+el.dataset.input;
   let state=flags.length?(flags[i]?'ok':'bad'):'';
   el.className=state;el.setAttribute('aria-invalid',state==='bad');
   let lab=$('#field'+i);lab.hidden=!state||flags.length===1;lab.className=flags[i]?'good':'bad';lab.textContent=flags[i]?'Верно':'Проверь этот показатель';
  });
+ all('.choices').forEach(el=>{
+  const i=+el.querySelector('input').dataset.choice;
+  const lab=$('#field'+i);
+  lab.hidden=!flags.length||flags.length===1;lab.className=flags[i]?'good':'bad';lab.textContent=flags[i]?'Верно':'Проверь выбор';
+  el.setAttribute('aria-invalid',String(!!flags.length&&!flags[i]));
+ });
  let why=t.hint;
  if(t.id==='F2'&&flags[0]&&!flags[1])why='NOPAT рассчитан верно. Верни амортизацию, затем вычти стоимость оборудования и прирост оборотного капитала.';
  if(t.id==='F3'&&flags[0]&&flags[1]&&!flags[3])why='Для срока хранения раздели средние запасы на себестоимость и умножь на 365. Выручка здесь не нужна.';
- if(flags.length===1&&!win){
+ if(flags.length===1&&!win&&!a.fields[0].options){
  let x=parse(feedback.values[0],a.fields[0]),y=a.fields[0].value;
  if(y!==0&&Math.abs(x+y)<.005)why='Значение по модулю совпадает. Проверь знак и то, как сформулирован вопрос.';
  else if(a.fields[0].unit==='%'&&Math.abs(x*100-y)<.005)why='Переведи долю в проценты. Например, для 0,15 в этом поле нужно ввести 15.';
  }
- const canNext=index<course.length-1;
+ const canNext=taskIndex()<exercises.length-1;
  box.innerHTML=(flags.length?`<div class="feedback ${win?'':'fail'}"><h3>${ic(win?'check':'edit')}${win?'Верно!':flags.length>1?'Верно '+n+' из '+flags.length:'Попробуй ещё раз'}</h3>
  <p>${win?esc(output(t,vr(),[],true)):esc(why)}</p></div>`:'')+
  (solution?`<div class="solution"><h3>Решение по шагам</h3><ol>${a.solution.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${sheetRefs(t)}</div>`:'')+
  (flags.length||solution?`<div class="bottom">${win?`<button class="primary" data-act="${canNext?'next':'log'}">${canNext?'Следующая задача':'К результатам'}</button>`:''}
- ${solution?'<button data-act="variant" class="link">Решить с другими числами</button>':''}${!win&&flags.length?'<button class="plain" data-act="retry">Исправить ответ</button>':''}</div>`:'');
+ ${solution&&!t.lessonId?'<button data-act="variant" class="link">Решить с другими числами</button>':''}${!win&&flags.length?'<button class="plain" data-act="retry">Исправить ответ</button>':''}</div>`:'');
 }
 function check(){
- const answers=grade(now(),vr(),draft().values),invalid=answers.indexOf(null);
- if(invalid>=0){$('#notice').textContent='Введи число в каждое поле. Можно использовать запятую или точку.';all('[data-input]')[invalid].focus();return}
+ const answers=grade(activeTask(),vr(),draft().values),invalid=answers.indexOf(null);
+ if(invalid>=0){
+  const option=$('[data-choice="'+invalid+'"]');
+  $('#notice').textContent=option?'Выбери ответ.':'Введи число в каждое поле. Можно использовать запятую или точку.';
+  (option||$('[data-input="'+invalid+'"]')).focus();return;
+ }
  $('#notice').textContent='';
  if(!feedback||JSON.stringify(feedback.values)!==JSON.stringify(draft().values)||feedback.note!==draft().note.trim())feedback=record('check');
  respond();$('#response').scrollIntoView({block:'nearest'});
 }
 function goto(t,v){
  if(!t)return;
- index=course.indexOf(t);expanded=t.u;
- if(v!==undefined)picked[t.id]=Number(v);
+ setTask(t,v);expanded=t.u;
  feedback=null;theory=hint=solution=false;view=lastStudy='learn';logFilter='all';save();render();window.scrollTo(0,0);$('#main').focus({preventScroll:true});
 }
 function catalog(){
@@ -293,13 +306,13 @@ function catalog(){
  <button data-act="sheetUndo" hidden>Отменить изменение</button>
  </div><p class="sm" id="sheetInfo"></p></div>
  <div class="searchbox">${ic('search')}<input type="search" id="search" aria-label="Поиск формул" placeholder="Номер, показатель или обозначение" value="${esc(find)}" aria-keyshortcuts="/"></div>
- <div class="filters">${[['all','Все · '+formulas.length],['my','В шпаргалке'],['rest','Не в шпаргалке'],['task','К текущей задаче · '+new Set([...now().refs,...now().reading.refs]).size]].map(([k,label])=>`<button class="${filter===k?'active':''}" aria-pressed="${filter===k}" data-act="filter" data-f="${k}">${label}</button>`).join('')}</div>
+ <div class="filters">${[['all','Все · '+formulas.length],['my','В шпаргалке'],['rest','Не в шпаргалке'],['task','К текущей задаче · '+topicRefs().size]].map(([k,label])=>`<button class="${filter===k?'active':''}" aria-pressed="${filter===k}" data-act="filter" data-f="${k}">${label}</button>`).join('')}</div>
  <p id="matches" role="status" class="sm"></p><div class="box formulaList" id="formulas"></div>`;
  sheetCount();showFormulas();
 }
 function showFormulas(){
  const norm=x=>String(x).toLowerCase().replaceAll('ё','е').replace(/№/g,'').trim(),query=norm(find);
- const relevant=new Set([...now().refs,...now().reading.refs]);
+ const relevant=topicRefs();
  const filtered=formulas.filter(f=>{
   if(filter==='task'&&!relevant.has(f.n))return false;
   if(filter==='my'&&!sheetSelection.has(f.n))return false;
@@ -384,7 +397,7 @@ document.addEventListener('change',e=>{
 function log(){
  const s=totals(),scount=s.checks.filter(pass).length;
  const rows=events.slice().reverse().filter(e=>logFilter==='all'||(logFilter==='notes'?e.note:s.miss.includes(e)));
- $('#main').innerHTML=`<div class="trail">Журнал занятий</div><h1>Результаты</h1><p class="sm" style="margin-bottom:14px">Пройдено разминок · ${course.filter(t=>done(t.mini)).length} из 25</p>
+ $('#main').innerHTML=`<div class="trail">Журнал занятий</div><h1>Результаты</h1><p class="sm" style="margin-bottom:14px">Разминки · ${course.filter(t=>done(t.mini)).length} из 25 &nbsp; Дополнительные задачи · ${additional.filter(done).length} из ${additional.length}</p>
  <div class="box metric"><div><b>${s.done} из 25</b><span class="sm">Основных задач</span></div><div><b>${scount} из ${s.checks.length}</b><span class="sm">Верных попыток с разминкой</span></div><div><b>${s.miss.length}</b><span class="sm">На повторение</span></div></div>
  ${journalPanel()}
  <div class="filters">${[['all','Весь журнал'],['errors','К повторению'],['notes','С записями']].map(([k,l])=>`<button aria-pressed="${logFilter===k}" data-act="logfilter" data-f="${k}" class="${logFilter===k?'active':''}">${l}</button>`).join('')}</div>
@@ -392,9 +405,9 @@ function log(){
  const t=get(e.id),ok=pass(e),a=t.variants[e.v];
  const opened=historyFor(t,e.v).some(x=>x.type==='show'&&x.at<=e.at);
  return `<article class="box entry"><div class="between"><h3>${esc(t.title)}</h3><span class="tag ${e.type==='check'?ok?'good':'bad':''}">${statusOf(e,t)}</span></div>
- <div class="sub">${date(e)} · Вариант ${e.v+1}${e.hint?' · С подсказкой':''}${opened&&e.type==='check'?' · После разбора':''}</div>
+ <div class="sub">${date(e)} · ${t.lessonId?'Дополнительная задача':'Вариант '+(e.v+1)}${e.hint?' · С подсказкой':''}${opened&&e.type==='check'?' · После разбора':''}</div>
  ${e.values.some(Boolean)?'<p>'+esc(output(t,e.v,e.values))+'</p>':''}${e.note?'<p><b>Запись</b> · '+esc(e.note)+'</p>':''}
- <details><summary>Условие и решение ${ic('down')}</summary><p>${esc(t.mainId?a.q:a.intro+' '+a.data.map(z=>z.join(' — ')).join(', ')+'. '+a.q)}</p><p>${esc(a.solution.join('\n'))}</p>${sheetRefs(t)}</details>
+ <details><summary>Условие и решение ${ic('down')}</summary><p>${esc(exerciseText(t,e.v))}</p><p>${esc(a.solution.join('\n'))}</p>${sheetRefs(t)}</details>
  <button class="link" data-act="go" data-id="${t.id}" data-v="${e.v}">Открыть задачу</button></article>`;
  }).join(''):`<div class="box empty"><h2>${logFilter==='errors'?'Нет задач на повторение':logFilter==='notes'?'В журнале пока нет записей':'Здесь появятся твои решения'}</h2><p>${logFilter==='errors'?'Сюда попадут задачи с ошибкой или открытым разбором до верного ответа.':logFilter==='notes'?'В задаче раскрой «Ход решения и вопрос» и сохрани текст в журнал.':'Реши задачу и нажми «Проверить», чтобы сохранить первую попытку.'}</p><button class="primary" data-act="learn">К обучению</button></div>`}`;
 }
@@ -403,15 +416,15 @@ function report(){
  const unique=items.filter(e=>{let k=e.id+'/'+e.v;if(ids.has(k))return false;ids.add(k);return true});
  const relevant=unique.filter((e,i)=>i===0||!pass(e)||historyFor(get(e.id),e.v).some(x=>x.note||x.type==='show'||(x.type==='check'&&!pass(x))));
  const lines=['КорпФин. Проверь мои решения и вопросы, объясни ошибки по шагам и дай похожую задачу по самой сложной теме.',
- `Решено ${s.done}/25. Проверок ${s.checks.length}, из них верных ${s.checks.filter(pass).length}. На повторение ${s.miss.length}.`];
+ `Решено ${s.done}/25 основных и ${additional.filter(done).length}/${additional.length} дополнительных. Проверок ${s.checks.length}, из них верных ${s.checks.filter(pass).length}. На повторение ${s.miss.length}.`];
  function add(t,v,h){
   const a=t.variants[v];
-  lines.push('',`${t.id} · ${t.title}, вариант ${v+1}`,t.mainId?a.q:a.intro+' '+a.data.map(x=>x.join(' — ')).join(', ')+'. '+a.q);
+  lines.push('',`${t.id} · ${t.title}${t.lessonId?'':', вариант '+(v+1)}`,exerciseText(t,v));
   for(const e of h)lines.push(`${date(e)} · ${statusOf(e,t)}${e.hint?' (подсказка)':''}. ${output(t,v,e.values)}${e.note?'\nЗапись ученика — '+e.note:''}`);
   if(h.length)lines.push('Ответ для сверки — '+output(t,v,[],true));
  }
  for(const e of relevant)add(get(e.id),e.v,historyFor(get(e.id),e.v));
- const active=lastStudy==='reading'?now().mini:now(),numV=active.mainId?0:vr();
+ const active=lastStudy==='reading'?now().mini:activeTask(),numV=active.mainId?0:vr();
  const d=active.mainId?(drafts[active.id+'-0']||{values:[''],note:''}):draft(),last=historyFor(active,numV).at(-1);
  if((d.note||d.values.some(Boolean))&&(!last||last.note!==d.note.trim()||JSON.stringify(last.values)!==JSON.stringify(d.values))){
  add(active,numV,[]);lines.push('Черновик — '+output(active,numV,d.values)+' '+d.note)
@@ -437,6 +450,7 @@ function render(){
 }
 document.addEventListener('input',e=>{
  const el=e.target;
+ if(el.dataset.choice!==undefined){changeChoice(el);return}
  if(el.id==='search'){find=el.value;showFormulas();return}
  if(el.id==='note'){draft().note=el.value;$('#noteState').textContent=stored?'Черновик в этом браузере':'Временный черновик';save();return}
  if(el.dataset.input!==undefined){draft().values[+el.dataset.input]=el.value;$('#notice').textContent='';if(feedback){feedback=null;respond()}save()}
@@ -462,9 +476,10 @@ document.addEventListener('click',async e=>{
  case 'topic':goTheory(get(id));break;
  case 'priorReading':goTheory(course[index-1]);break;
  case 'nextReading':goTheory(course[index+1]);break;
- case 'practice':goto(now());break;
- case 'prev':goto(course[index-1]);break;
- case 'next':goto(course[index+1]);break;
+ case 'exercise':goto(get(id));break;
+ case 'practice':goto(activeTask());break;
+ case 'prev':goto(exercises[taskIndex()-1]);break;
+ case 'next':goto(exercises[taskIndex()+1]);break;
  case 'menu':menu(!document.body.classList.contains('menu'));break;
  case 'closemenu':menu(false);$('[data-act="menu"]').focus();break;
  case 'unit':goTheory(list(+i)[0]);break;
@@ -472,10 +487,13 @@ document.addEventListener('click',async e=>{
  case 'theory':theory=!theory;explain();break;
  case 'variant':goto(now(),(vr()+1)%3);if($('#answerForm').getBoundingClientRect().top>innerHeight-65)$('#exercise').scrollIntoView({block:'center'});break;
  case 'hint':hint=!hint;if(hint){draft().hint=true;save()}$('#hint').hidden=!hint;b.setAttribute('aria-expanded',hint);if(hint)$('#hint').scrollIntoView({block:'nearest'});break;
- case 'retry':$('.field input.bad')?.focus();$('.field input.bad')?.select();break;
+ case 'retry':{
+  const field=$('.field input.bad, .choices[aria-invalid="true"] input');
+  field?.focus();if(field?.type==='text')field.select();break;
+ }
  case 'show':
   solution=!solution;
-  if(solution&&!historyFor(now(),vr()).some(x=>x.type==='show'||pass(x)))record('show');
+  if(solution&&!historyFor(activeTask(),vr()).some(x=>x.type==='show'||pass(x)))record('show');
   $('.meta button').innerHTML=ic('help')+(solution?'Скрыть разбор':'Показать разбор');
   respond();if(solution)$('#response').scrollIntoView({block:'nearest'});break;
  case 'note':

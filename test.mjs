@@ -95,6 +95,41 @@ for(const t of course.flatMap(x=>[x,x.mini])){
   nfields+=a.fields.length;count++;
  }
 }
+// Independent answers rounded to each field's requested precision.
+const expectedExtras={
+ 2:['B'],3:['AD'],4:['AC'],5:['C'],6:['BC'],7:['B'],8:['A'],
+ 11:['200'],12:['100'],13:['21','1,300'],14:['18,2','1,120'],
+ 15:['-5','-6'],16:['-5','-7'],17:['14,17'],18:['13,75'],
+ 19:['7,27','30','1,18'],20:['10','46,67','1,33'],
+ 21:['-10','B'],22:['90,19','112,24','B'],23:['121,89','143,94','B']
+};
+const extra=course.flatMap(t=>t.extras);
+assert.deepEqual(extra.map(t=>t.number).sort((a,b)=>a-b),Object.keys(expectedExtras).map(Number));
+assert.equal(new Set(course.flatMap(t=>[t.id,t.mini.id,...t.extras.map(x=>x.id)])).size,70);
+for(const t of extra){
+ const [a]=t.variants,values=expectedExtras[t.number];
+ assert.equal(t.variants.length,1);
+ assert(course.find(lesson=>lesson.id===t.lessonId)?.extras.includes(t));
+ assert.equal(a.fields.length,values.length);
+ assert(t.refs.every(n=>catalog.some(x=>x.n===n))&&t.hint&&a.solution.length>=2);
+ assert(offlinePage.includes(t.title)&&live.includes(t.title));
+ assert(grade(t,0,values).every(Boolean),t.id);
+ assert(grade(t,0,values.map(()=>'' )).every(r=>r===null));
+ for(const [i,f] of a.fields.entries()){
+  const wrong=[...values];wrong[i]=f.options?(f.value==='A'?'B':'A'):'-42179';
+  assert.equal(grade(t,0,wrong)[i],false);
+  if(f.options){
+   for(const bad of ['AA','Z','1','ABCDX']){
+    wrong[i]=bad;assert.equal(grade(t,0,wrong)[i],null);
+   }
+  }
+ }
+ const e={id:t.id,v:0,key:crypto.randomUUID(),type:'check',at:new Date().toISOString(),values,note:'Тест',hint:false};
+ assert.equal((await ask({...e,v:1})).status,400);
+ assert.equal((await ask(e)).status,200);
+ count++;nfields+=a.fields.length;
+}
+console.log('Verified 20 additional exercises, expected answers, wrong choices and journal');
 assert.equal((await ask(null,null)).status,401);
 assert.equal((await ask({id:'invalid'})).status,400);
 assert.deepEqual(await(await ask(null,'second')).json(),[]);

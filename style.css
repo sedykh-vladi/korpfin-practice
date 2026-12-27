@@ -365,3 +365,69 @@ main:focus,.reading:focus,.reading .fhead:focus{outline:none}
 .journal-copy .row{flex-wrap:wrap;gap:8px}
 .journal-copy button{min-height:44px}
 @media(max-width:480px){.journal-copy button{flex:1 1 11rem}}
+
+/* Practice navigation and questions with selectable answers */
+.practice-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.practice-content{min-width:0}
+.task-drawer{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 3px #1e285004;min-width:0}
+.task-drawer summary{display:flex;align-items:center;color:var(--ink);font-weight:600;line-height:1.35;gap:8px;min-height:44px}
+.task-drawer>summary{padding:14px 16px;font-size:1rem}
+.task-drawer summary small{color:#5d6980;font-size:.81rem;font-weight:510;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
+.task-drawer summary .ic:last-child{margin-left:0;font-size:.86rem;color:#596781}
+.task-drawer .task-group:not([open])>summary .ic:last-child{transform:none}
+.task-list{border-top:1px solid var(--line);overflow:auto;max-height:54dvh;overscroll-behavior:contain;scrollbar-width:thin;padding:5px 8px 8px}
+.task-group>summary{padding:10px 8px;font-size:.915rem}
+.task-group+.task-group{border-top:1px solid #eef0f6}
+.task-drawer summary:hover,.task-group[open]>summary{color:#384ed4}
+.task-group[open]{padding-bottom:5px}
+.task-list button{display:flex;width:100%;text-align:left;justify-content:flex-start;align-items:baseline;line-height:1.4;font-weight:470;font-size:.89rem;min-height:42px;padding:10px 9px;border-radius:10px;color:#45526d}
+.task-list button b{font-weight:630;font-variant-numeric:tabular-nums}
+.task-list button:hover{background:#f6f7fc}
+.task-list button[aria-current]{background:var(--lav);color:#3348cf;font-weight:610}
+.step-state{flex:0 0 15px;height:15px;display:inline-grid;place-items:center;border:1.5px solid #c5cbdb;border-radius:50%;font-size:.72rem;font-weight:700;line-height:1;align-self:flex-start;margin-top:3px}
+[aria-current]>.step-state{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 3px white}
+.task-list .solved,.task-list .again{color:white;box-shadow:none;border:0}
+.task-list .solved{background:var(--green)}.task-list .again{background:#ad5813}
+.solved .ic{width:12px;height:12px;stroke-width:3}
+.exercise-head,.exercise-head .headgroup{flex-wrap:wrap}
+.facts:empty{display:none}
+.clarification{padding:3px 0 3px 13px;border-left:3px solid #bbc6ff;color:#455476;margin:0 0 17px;font-size:.94rem}
+.clarification b{color:#374dba;font-weight:620}
+.choices{grid-column:1/-1;border:0;padding:0;display:grid;gap:9px;min-width:0;margin:0 0 6px}
+.choices legend{padding:0 0 9px;color:#475572;font-size:.94rem;font-weight:550}
+.choices label{display:flex;gap:12px;align-items:baseline;border:1px solid #dfe3ee;border-radius:11px;padding:13px 15px;line-height:1.47;cursor:pointer;background:white}
+.choices label:hover{border-color:#b3bdec}
+.choices label:has(input:checked){border-color:#6577e8;background:#f2f4ff;color:#263a9c}
+.choices input{width:18px;height:18px;flex-shrink:0;margin:0;align-self:flex-start;margin-top:3px;accent-color:var(--blue);outline-offset:3px}
+.choices input:focus-visible{outline:2px solid #8494f9}
+.choices em{font-size:.91rem;font-style:normal}
+.choices b{font-weight:620}
+.practice-content .meta{flex-wrap:wrap;gap:8px}
+.practice-content .meta button{min-height:40px}
+@media(min-width:1180px){
+ main:has(.practice-layout){max-width:1280px;padding-inline:clamp(22px,2.4vw,48px)}
+ .practice-layout{grid-template-columns:minmax(0,1fr) clamp(254px,20vw,306px);gap:clamp(18px,2vw,34px)}
+ .practice-content{grid-column:1;grid-row:1}
+ .task-drawer{grid-column:2;grid-row:1;position:sticky;top:calc(var(--top) + 22px)}
+ .task-list{max-height:calc(100dvh - var(--top) - 112px)}
+ .practice-content .lessonbar{flex-wrap:wrap;gap:7px}
+ .practice-content .arrows{margin-left:auto}
+ .practice-content .fact{padding:13px}
+ .focused .practice-layout{grid-template-columns:minmax(0,1fr)}
+ .focused .task-drawer{display:none}
+ .focused main:has(.practice-layout){max-width:936px}
+}
+@media(max-width:1179px){
+ .task-drawer>summary{min-height:48px;font-size:.95rem;padding:10px 14px}
+ .task-drawer:not([open]){justify-self:end;width:max-content;max-width:100%}
+ .task-drawer>summary small{padding-left:6px}
+ .task-list button{min-height:45px}
+ .focused .task-drawer{display:none}
+}
+@media(max-width:560px){
+ .practice-layout{gap:12px}
+ .task-drawer:not([open]){width:100%}
+ .choices label{padding:10px;gap:10px}
+ .practice-content .meta{display:grid;justify-items:start}
+ .exercise-head .tag{white-space:normal}
+}

@@ -1,3 +1,4 @@
+import {addPractice} from './extra.mjs';
 export const units = ['Финансовая отчётность','Стоимость денег и акции','Оценка инвестиций','Риск и стоимость капитала'];
 const M='млн ₽',R='₽',P='%',D='дн.',K='раз';
 export const num=(x,p=2)=>Number(x.toFixed(p)).toLocaleString('ru-RU',{maximumFractionDigits:p});
@@ -277,3 +278,4 @@ for(const t of course){
  t.reading=lesson;
  t.mini={id:'M'+t.id,mainId:t.id,title:'Разминка · '+t.name,u:t.u,refs:lesson.refs,variants:[{intro:'',data:[],q:lesson.question,solution:[lesson.calculation],fields:[{name:'Ответ',value:lesson.value,unit:lesson.unit,digits:2}]}]};
 }
+addPractice(course);

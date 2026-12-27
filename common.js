@@ -7,13 +7,26 @@ function parse(raw,f){
 function grade(t,v,values){
  let fields=t.variants[v].fields;
  return fields.map((f,i)=>{
+ if(f.options){
+  const value=values[i];
+  const canonical=f.options.map((_,j)=>'ABCD'[j]).filter(ch=>value?.includes(ch)).join('');
+  if(!value||value!==canonical||(f.value.length===1&&value.length!==1))return null;
+  return value===f.value;
+ }
  const n=parse(values[i],f);
  return n===null?null:Math.abs(n-f.value)<=0.5000001*10**-f.digits;
  });
 }
 function display(f){return Number(f.value.toFixed(f.digits)).toString().replace('.',',')+(f.unit?' '+f.unit:'')}
 function output(t,v,values,correct=false){
- return t.variants[v].fields.map((f,i)=>f.name+' = '+(correct?display(f):((values[i]||'—')+(f.unit&&!(values[i]||'').includes('%')?' '+f.unit:'')))).join(' · ');
+ return t.variants[v].fields.map((f,i)=>{
+  if(f.options){
+   const answer=correct?f.value:values[i];
+   const words=f.options.map((s,k)=>answer?.includes('ABCD'[k])?s:'').filter(Boolean);
+   return f.name+' — '+(words.join(' / ')||'—');
+  }
+  return f.name+' = '+(correct?display(f):((values[i]||'—')+(f.unit&&!(values[i]||'').includes('%')?' '+f.unit:'')));
+ }).join(' · ');
 }
 function statusOf(e,t){
  if(e.type==='note')return 'Вопрос';

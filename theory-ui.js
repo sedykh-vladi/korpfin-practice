@@ -69,6 +69,6 @@ function lecture(){
 }
 function goTheory(t,toWarm=false){
  if(!t)return;
- index=course.indexOf(t);expanded=t.u;view=lastStudy='reading';feedback=null;theory=hint=solution=false;save();render();window.scrollTo(0,0);
+ selectedExtra=null;index=course.indexOf(t);expanded=t.u;view=lastStudy='reading';feedback=null;theory=hint=solution=false;save();render();window.scrollTo(0,0);
  if(toWarm)toSection($('#warmup'));else $('#main').focus({preventScroll:true});
 }
