@@ -206,7 +206,8 @@ function math(x){
 }
 function formula(f,opened=false){
  return `<div class="formula-row" data-n="${f.n}">${sheetButton(f.n)}<details class="formula" ${opened?'open':''}><summary><span class="num">№${f.n}</span> ${esc(f.title)} ${ic('down')}</summary><div class="equation">${f.eq.map(x=>'<div>'+math(x)+'</div>').join('')}</div>
- <div class="legend">${f.legend.split('  ').map(x=>'<div>'+fmt(x)+'</div>').join('')}</div>${f.note?'<p class="sm">'+fmt(f.note)+'</p>':''}<div class="sub">${esc(f.ref)}</div></details></div>`;
+ <div class="legend">${f.legend.split('  ').map(x=>'<div>'+fmt(x)+'</div>').join('')}</div>${f.note?'<p class="sm">'+fmt(f.note)+'</p>':''}<div class="sub">${esc(f.ref)}</div>
+ ${interpret(interpretation.metrics[f.n])}</details></div>`;
 }
 function explain(){
  const t=now();

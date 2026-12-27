@@ -45,6 +45,29 @@ for(const set of [...catalog.map(f=>[f]),catalog.slice(0,5),catalog.filter((_,i)
 }
 const getPage=(path,method='GET',user='test')=>worker.fetch(new Request('https://unit.test'+path,{method,headers:user?{'oai-authenticated-user-id':user}:{}}),env);
 const live=await (await getPage('/')).text();
+const readings=JSON.parse(fs.readFileSync('interpretation.json','utf8'));
+for(const [group,keys] of [[readings.lessons,course.map(t=>t.id)],[readings.metrics,catalog.map(f=>String(f.n))]]){
+ assert.deepEqual(Object.keys(group).sort(),keys.sort());
+ for(const key of keys){
+  const entry=group[key];
+  assert(Boolean(entry.risk)!==Boolean(entry.check),'risk or check for '+key);
+  for(const copy of [entry.purpose,entry.conclusion,entry.risk||entry.check]){
+   assert(copy?.trim()&&offlinePage.includes(copy)&&live.includes(copy),'missing interpretation '+key);
+  }
+ }
+}
+// Numerical anchors used in the learning examples.
+for(const [entry,number] of [
+ [readings.lessons.F4,(40-30)*2],
+ [readings.lessons.F5,6+(6-8)],
+ [readings.lessons.T8,100*(Math.pow(1.21,1/3)-1)],
+ [readings.lessons.I8,10/1.1**2],
+ [readings.lessons.C7,.4*10*.8+.6*15],
+ [readings.metrics[221],1+(1-.2)*(1-.2)]
+]){
+ assert(entry.conclusion.includes(Number(number.toFixed(2)).toLocaleString('ru-RU')));
+}
+console.log('Verified interpretations for 25 lessons and 110 formulas in both builds');
 assert(live.includes('data-act="sheetDownload"')&&live.includes('function createSheetPDF('));
 assert(!live.includes('data:application/pdf;base64,'));
 const sheetPath='/selected-a4.pdf',pdf=await getPage(sheetPath);

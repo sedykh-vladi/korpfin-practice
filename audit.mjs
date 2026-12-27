@@ -168,6 +168,30 @@ function run(cases){
   if(!$('#cellA1'))await new Promise(resolve=>setTimeout(resolve,10));
   ok($('#cellA1'),'открытие таблицы');
  }
+ function checkInterpretation(container,item,showPurpose=true){
+  const entries=[...container.querySelectorAll('.takeaways dd')];
+  const intended=[...(showPurpose?[item.purpose]:[]),item.conclusion,item.risk||item.check];
+  ok(entries.length===intended.length&&entries.every((n,i)=>n.textContent===intended[i]&&n.offsetHeight>0&&n.scrollWidth<=n.clientWidth+1),'пояснение или ширина текста');
+  ok(Boolean(container.querySelector('.takeaway-risk'))===Boolean(item.risk),'маркировка риска');
+ }
+ function checkLesson(t,fits){
+  checkInterpretation(el('.lesson-reading'),interpretation.lessons[t.id]);
+  for(const [index,card] of all('#meaning .lf').entries()){
+   const n=t.reading.refs[index],entry=interpretation.metrics[n];
+   const toggle=card.querySelector('.metric-reading'),legend=card.querySelector('details');
+   ok(card.querySelector('.metric-purpose').textContent.includes(entry.purpose)&&!toggle.open,'цель расчёта №'+n);
+   toggle.querySelector('summary').click();
+   ok(toggle.open&&!legend.open,'развёрнут только вывод');
+   checkInterpretation(card,entry,false);fits();
+   legend.querySelector('summary').click();ok(toggle.open&&legend.open);fits();
+   legend.open=toggle.open=false;
+  }
+  if(t.id==='F4'){
+   for(const [days,phrase] of [[20,'скидку'],[40,'просрочку'],[30,'40 дней']]){
+    fill('#days',days);ok(el('#cycleCheck').textContent.includes(phrase),'вывод для срока '+days);fits();
+   }
+  }
+ }
  async function testSheet(fits){
   const next=()=>new Promise(resolve=>setTimeout(resolve,20));
   const select=n=>'.sheet-picker[data-n="'+n+'"]';
@@ -178,6 +202,8 @@ function run(cases){
   };
   ok(sheetSelection.size===97&&all('.sheet-picker').length===110,'стартовый набор');
   for(const node of all('.formula-row')){
+   const card=node.querySelector('.formula');
+   card.open=true;checkInterpretation(card,interpretation.metrics[node.dataset.n]);card.open=false;
    const button=node.querySelector('button').getBoundingClientRect();
    const heading=node.querySelector('summary').getBoundingClientRect();
    ok(button.left>=heading.right-1||heading.top>=button.bottom-1,'перекрыт заголовок '+node.dataset.n);
@@ -239,12 +265,12 @@ function run(cases){
     try{
      clean();goTheory(t);
      const fits=()=>ok(document.documentElement.scrollWidth<=innerWidth+1,'ширина '+document.documentElement.scrollWidth+' в '+view);
-     fits();apply('example',i,t);apply('details',i,t);apply('warm',i,t);fits();apply('reveal',i,t);fits();
+     fits();checkLesson(t,fits);apply('example',i,t);apply('details',i,t);apply('warm',i,t);fits();apply('reveal',i,t);fits();
      for(let v=0;v<3;v++){
       goto(t,v);fits();
       variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',f.value.toFixed(f.digits).replace('.',',')));
       click('#answerForm .primary');ok($('#response .feedback:not(.fail)'),'проверка варианта '+v);fits();
-      act('theory');ok(!el('#explain').hidden&&$('#explain .formula'),'формулы задачи');fits();
+      act('theory');ok(!el('#explain').hidden&&$('#explain .formula'),'формулы задачи');checkInterpretation(el('#explain .formula[open]'),interpretation.metrics[t.refs[0]]);fits();
      }
      if(i===0){
       tab('form');fits();
