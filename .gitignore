@@ -1,0 +1,13 @@
+dist/
+node_modules/
+.DS_Store
+.openai/
+.wrangler/
+.env
+.env.*
+.dev.vars*
+*.sqlite*
+*.db
+*.db-*
+*.log
+КорпФин_разбор*.txt

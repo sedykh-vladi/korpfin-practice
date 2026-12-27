@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import {course,units} from './course.mjs';
+const read=p=>fs.readFileSync(p,'utf8');
+const inject=(s,key,val)=>s.replace('<!--'+key+'-->',()=>val);
+const base='const course='+JSON.stringify(course).replaceAll('<','\\u003c')+', units='+JSON.stringify(units)+';\n'+read('common.js');
+const data=base+'\nconst formulas='+read('formulas.json').replaceAll('<','\\u003c')+';\n';
+let page=inject(read('template.html'),'CSS',read('style.css'));
+page=inject(page,'APP',data+read('theory-ui.js')+'\n'+read('app.js'));
+page=inject(page,'ART',read('art.svg'));
+new Function(page.split('<script>')[1].split('</script>')[0]);
+fs.mkdirSync('dist/server',{recursive:true});
+fs.writeFileSync('dist/server/index.js',base+'\nconst page='+JSON.stringify(page)+';\n'+read('server.js'));
+fs.writeFileSync('index.html',page.replace('__SCOPE__','public'));

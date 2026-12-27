@@ -1,0 +1,51 @@
+import {DatabaseSync} from "node:sqlite";
+import {createServer} from "node:http";
+import fs from 'node:fs';
+import {course} from './course.mjs';
+import assert from 'node:assert/strict';
+import worker from './dist/server/index.js';
+const db=new DatabaseSync(':memory:');
+db.exec(fs.readFileSync('schema.sql','utf8').replace('--> statement-breakpoint',''));
+const env={DB:{prepare(q){const stmt=db.prepare(q);return {bind(...args){return {run(){return stmt.run(...args)},all(){return {results:stmt.all(...args)}}}}}}}};
+if(process.argv.includes('--preview')){
+ const http=createServer(async(req,res)=>{
+  let body='';for await(const s of req)body+=s;
+  const r=await worker.fetch(new Request('http://'+req.headers.host+req.url,{method:req.method,headers:{...req.headers,'oai-authenticated-user-id':'local-demo'},body:body||undefined}),env);
+  res.writeHead(r.status,Object.fromEntries(r.headers));res.end(await r.text());
+ });
+ http.listen(0,'127.0.0.1',()=>console.log('Local: http://127.0.0.1:'+http.address().port+'/'));
+}else{
+const html=fs.readFileSync('index.html','utf8');
+assert(html.includes("scope='public'"));
+assert(!html.includes('__SCOPE__'));
+assert(!html.includes('<script src='));
+const catalog=JSON.parse(fs.readFileSync('formulas.json','utf8'));
+assert.equal(catalog.filter(x=>x.chosen).length,97);assert.equal(course.length,25);
+assert.equal(new Set(course.map(t=>t.id)).size,25);
+const {parse,grade}=new Function(fs.readFileSync('common.js','utf8')+'\nreturn {parse,grade}')();
+const ask=(x,user='test')=>worker.fetch(new Request('https://unit.test/api/journal',{method:x?'POST':'GET',body:x?JSON.stringify(x):undefined,headers:{...(user?{'oai-authenticated-user-id':user}:{}),'content-type':'application/json','X-Study':'korpfin'}}),env);
+let count=0,nfields=0;
+for(const t of course.flatMap(x=>[x,x.mini])){
+ assert(t.refs.every(n=>catalog.some(x=>x.n===n)));
+ assert.equal(t.variants.length,t.mainId?1:3);
+ if(!t.mainId){assert(t.reading.body.length>140);assert(t.reading.slides);assert(t.reading.why.endsWith('?'));}
+ for(const [v,a] of t.variants.entries()){
+  assert(!/NaN|undefined|Infinity/.test(JSON.stringify(a)),t.id);
+  const values=a.fields.map(f=>f.value.toFixed(f.digits).replace('.',','));
+  assert(grade(t,v,values).every(Boolean),t.id);
+  assert(grade(t,v,values.map(x=>String(1000+Number(x.replace(',','.'))))).every(x=>x===false));
+  const e={id:t.id,v,key:crypto.randomUUID(),type:'check',at:new Date().toISOString(),values,note:'Проверка',hint:false};
+  for(let i=0;i<2;++i)assert.equal((await ask(e)).status,200);
+  nfields+=a.fields.length;count++;
+ }
+}
+assert.equal((await ask(null,null)).status,401);
+assert.equal((await ask({id:'invalid'})).status,400);
+assert.deepEqual(await(await ask(null,'second')).json(),[]);
+assert.equal((await(await ask()).json()).length,count);
+assert.equal(db.prepare("select count(*) as n from journal where result='Верно'").get().n,count);
+const f={unit:'%'};
+assert.equal(parse('−4,52 %',f),-4.52);assert.equal(parse('1 515.5',f),1515.5);
+for(const s of ['','','NaN','40!','5.2.1','--','3,','1 4'])if(s!=='3,')assert.equal(parse(s,f),null);
+console.log(count,'variants,',nfields,'fields, SQL insert, access, duplicate and parser checks passed');
+}

@@ -1,0 +1,11 @@
+{
+  "name": "korpfin-practice",
+  "description": "Практикум по корпоративным финансам",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node test.mjs",
+    "start": "npm run build && node test.mjs --preview"
+  }
+}
