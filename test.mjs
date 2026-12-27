@@ -1,7 +1,7 @@
 import {DatabaseSync} from "node:sqlite";
 import {createServer} from "node:http";
 import fs from 'node:fs';
-import {course} from './course.mjs';
+import {course,units} from './course.mjs';
 import assert from 'node:assert/strict';
 import worker from './dist/server/index.js';
 const db=new DatabaseSync(':memory:');
@@ -21,9 +21,10 @@ assert(!html.includes('__SCOPE__'));
 assert(!html.includes('<script src='));
 await (await import('./worksheet.test.mjs')).testGrid(course);
 const catalog=JSON.parse(fs.readFileSync('formulas.json','utf8'));
-assert.equal(catalog.filter(x=>x.chosen).length,97);assert.equal(course.length,25);
-assert.equal(new Set(course.map(t=>t.id)).size,25);
+assert.equal(catalog.filter(x=>x.chosen).length,97);assert.equal(course.length,26);
+assert.equal(new Set(course.map(t=>t.id)).size,26);
 const {parse,grade}=new Function(fs.readFileSync('common.js','utf8')+'\nreturn {parse,grade}')();
+(await import('./exam.test.mjs')).testExam(course,units);
 const ask=(x,user='test')=>worker.fetch(new Request('https://unit.test/api/journal',{method:x?'POST':'GET',body:x?JSON.stringify(x):undefined,headers:{...(user?{'oai-authenticated-user-id':user}:{}),'content-type':'application/json','X-Study':'korpfin'}}),env);
 const sheetFile=fs.readFileSync('assets/selected-a4.pdf');
 const offlinePage=fs.readFileSync('index.html','utf8');
@@ -68,7 +69,7 @@ for(const [entry,number] of [
 ]){
  assert(entry.conclusion.includes(Number(number.toFixed(2)).toLocaleString('ru-RU')));
 }
-console.log('Verified interpretations for 25 lessons and 110 formulas in both builds');
+console.log('Verified interpretations for 26 lessons and 110 formulas in both builds');
 assert(live.includes('data-act="sheetDownload"')&&live.includes('function createSheetPDF('));
 assert(!live.includes('data:application/pdf;base64,'));
 const sheetPath='/selected-a4.pdf',pdf=await getPage(sheetPath);
@@ -95,6 +96,14 @@ for(const t of course.flatMap(x=>[x,x.mini])){
   nfields+=a.fields.length;count++;
  }
 }
+const pvgo=course.find(t=>t.id==='T9');
+assert.deepEqual(course.slice(course.indexOf(pvgo)-1,course.indexOf(pvgo)+2).map(t=>t.id),['T7','T9','T8']);
+assert(pvgo.reading.refs.includes(32));
+for(const [v,values] of [['56,67','50','1,67'],['10','25','66','450'],['25,5','12,75','3979,41','1989,71']].entries()){
+ assert(pvgo.variants[v].details.source.includes(['2.1','3.8','3.9'][v]));
+ assert(grade(pvgo,v,values).every(Boolean));
+}
+assert.equal(grade(pvgo,0,['56,67','50','6,67'])[2],false);
 // Independent answers rounded to each field's requested precision.
 const expectedExtras={
  2:['B'],3:['AD'],4:['AC'],5:['C'],6:['BC'],7:['B'],8:['A'],
@@ -105,7 +114,7 @@ const expectedExtras={
 };
 const extra=course.flatMap(t=>t.extras);
 assert.deepEqual(extra.map(t=>t.number).sort((a,b)=>a-b),Object.keys(expectedExtras).map(Number));
-assert.equal(new Set(course.flatMap(t=>[t.id,t.mini.id,...t.extras.map(x=>x.id)])).size,70);
+assert.equal(new Set(course.flatMap(t=>[t.id,t.mini.id,...t.extras.map(x=>x.id)])).size,72);
 for(const t of extra){
  const [a]=t.variants,values=expectedExtras[t.number];
  assert.equal(t.variants.length,1);

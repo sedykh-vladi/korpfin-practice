@@ -93,7 +93,20 @@ const pass=e=>e.type==='check'&&grade(get(e.id),e.v,e.values).every(Boolean);
 const done=t=>historyFor(t).some(pass);
 const pins=new Set((cache.pins||[]).filter(id=>course.some(t=>t.id===id)));
 const positions=new Map();
+let exam=restoreExam(cache.exam);
 let lastStudy=view,expandedTopic=view==='learn'?now().id:null;
+function openPVGO(){
+ index=course.findIndex(t=>t.id==='T9');
+ selectedExtra=null;expanded=now().u;expandedTopic=now().id;
+ view=lastStudy='reading';feedback=null;theory=hint=solution=false;
+}
+if(location.hash==='#test')view='exam';
+if(location.hash==='#pvgo')openPVGO();
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#test')switchView('exam');
+ else if(location.hash==='#pvgo'){openPVGO();render();window.scrollTo(0,0)}
+ else if(view==='exam')switchView(lastStudy);
+});
 function toolbar(reading){
  const t=now(),arr=list(t.u),pinned=pins.has(t.id),step=reading?index:taskIndex();
  return `<div class="between lessonbar">
@@ -128,6 +141,11 @@ function switchView(next,errors=false){
   positions.set(keyForView(),{y:scrollY,open:all('#main details').map(d=>d.open),
    tip:!$('#quickTip')?.hidden,active:document.activeElement?.matches('#main input,#main textarea')?{id:document.activeElement.id,input:document.activeElement.dataset.input}:null});
  }
+ if(view==='exam'||next==='exam'){
+  const hash=next==='exam'?'#test':'';
+  if(location.hash!==hash)history.replaceState(null,'',location.pathname+location.search+hash);
+  toggleFocus(false);
+ }
  view=next;logFilter=errors?'errors':'all';
  if(view==='reading'||view==='learn'){expanded=now().u;lastStudy=view;if(view==='learn')expandedTopic=now().id;save()}
  render();
@@ -150,7 +168,7 @@ function totals(){
  return {done:course.filter(done).length,miss:[...latest.values()].filter(e=>!pass(e)),checks};
 }
 function save(){
- try{localStorage.setItem(storage,JSON.stringify({events,queue,drafts,picked,pins:[...pins],view:lastStudy,id:now().id,extraId:selectedExtra?.id}));stored=true}catch{stored=false}
+ try{localStorage.setItem(storage,JSON.stringify({events,queue,drafts,picked,exam,pins:[...pins],view:lastStudy,id:now().id,extraId:selectedExtra?.id}));stored=true}catch{stored=false}
  syncLabel();
 }
 function syncLabel(){
@@ -221,31 +239,41 @@ function explain(){
  $('#theory').innerHTML=(theory?'Свернуть':'Формулы и пример')+ic(theory?'up':'down');
  $('#explain').innerHTML=theory?`<p>${esc(t.idea)}</p><h3>Пример с другими числами</h3><p>${esc(t.example)}</p>${activeTask().refs.map((n,i)=>formula(ff(n),i===0)).join('')}`:'';
 }
+function exercisePrompt(a){
+ const cols=a.data.length%3===0?3:a.data.length%2===0?2:3;
+ return `${a.intro?'<p class="intro">'+esc(a.intro)+'</p>':''}${a.assumption?'<p class="clarification"><b>Уточнение.</b> '+esc(a.assumption)+'</p>':''}${a.data.length?`<div class="facts" style="--cols:${cols}">${a.data.map(([label,value])=>`<div class="fact"><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('')}</div>`:''}
+ <p class="question">${esc(a.q)}</p>`;
+}
+function exerciseFields(a,d){
+ const single=a.fields.length===1;
+ return `<div class="inputs">
+ ${a.fields.map((f,i)=>f.options?choices(f,i,d.values[i]):`<label class="input">${single?'':esc(f.name)}<span class="field"><input autocomplete="off" type="text" inputmode="${f.value<0?'text':'decimal'}" aria-label="${esc(f.name)}" maxlength="40" aria-describedby="field${i} notice" data-input="${i}" value="${esc(d.values[i])}" placeholder="${single?'Введи ответ':'Ответ'}"><span>${esc(f.unit)}</span></span><em id="field${i}" hidden></em></label>`).join('')}</div>`;
+}
+function exerciseNotice(a){
+ return `<div id="notice" role="alert"></div>${a.fields.some(f=>!f.options&&!Number.isInteger(f.value))||a.fields.some(f=>f.unit==='%')?`<p class="rounding">Округляй в конце до ${a.fields.some(f=>f.digits===3)?'трёх':'двух'} знаков.${a.fields.some(f=>f.unit==='%')?' Для 12% введи 12.':''}</p>`:''}`;
+}
 function learn(){
  const t=activeTask(),v=vr(),a=variant(),d=draft(),single=a.fields.length===1;
  const numeric=a.fields.some(f=>!f.options),quiz=!numeric;
  const last=historyFor(t,v).filter(e=>e.type==='check').at(-1);
  if(!feedback&&last&&JSON.stringify(d.values)===JSON.stringify(last.values))feedback=last;
- const cols=a.data.length%3===0?3:a.data.length%2===0?2:3;
  $('#main').innerHTML=`<div class="practice-content">${toolbar(false)}
  <h1>${esc(t.title)}</h1>
  <section class="box" id="exercise"><div class="between exercise-head"><div class="headgroup"><h2>${quiz?'Вопрос':'Задача'}</h2><span class="tag">${t.lessonId?'Доп. задание · №'+t.number:'Вариант '+(v+1)+' из 3'}</span></div>
- ${t.lessonId?'':'<button data-act="variant" class="plain" title="Переключить вариант, сохранив черновик">'+ic('shuffle')+'Другие числа</button>'}</div>
- <p class="intro">${esc(a.intro)}</p>${a.assumption?'<p class="clarification"><b>Уточнение.</b> '+esc(a.assumption)+'</p>':''}<div class="facts" style="--cols:${cols}">${a.data.map(([label,value])=>`<div class="fact"><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('')}</div>
- <p class="question">${esc(a.q)}</p>
+ ${t.lessonId?'':'<button data-act="variant" class="plain" title="Переключить вариант, сохранив черновик">'+ic('shuffle')+(a.details?'Другой вариант':'Другие числа')+'</button>'}</div>
+ ${exercisePrompt(a)}
  ${numeric?gridPanel(d):''}
- <form id="answerForm" novalidate><div class="answers ${single&&numeric?'single':''}"><div class="inputs">
- ${a.fields.map((f,i)=>f.options?choices(f,i,d.values[i]):`<label class="input">${single?'':esc(f.name)}<span class="field"><input autocomplete="off" type="text" inputmode="${f.value<0?'text':'decimal'}" aria-label="${esc(f.name)}" maxlength="40" aria-describedby="field${i} notice" data-input="${i}" value="${esc(d.values[i])}" placeholder="${single?'Введи ответ':'Ответ'}"><span>${esc(f.unit)}</span></span><em id="field${i}" hidden></em></label>`).join('')}</div>
+ <form id="answerForm" novalidate><div class="answers ${single&&numeric?'single':''}">${exerciseFields(a,d)}
  <div class="actions"><button type="submit" class="primary">Проверить</button><button type="button" class="plain" data-act="hint" id="hintBtn" aria-controls="hint" aria-expanded="${hint}">${ic('bulb')}Подсказка</button></div></div>
- <div id="notice" role="alert"></div>${a.fields.some(f=>!f.options&&!Number.isInteger(f.value))||a.fields.some(f=>f.unit==='%')?`<p class="rounding">Округляй в конце до ${a.fields.some(f=>f.digits===3)?'трёх':'двух'} знаков.${a.fields.some(f=>f.unit==='%')?' Для 12% введи 12.':''}</p>`:''}</form>
- <div class="hint" id="hint" ${hint?'':'hidden'}>${esc(t.hint)}</div>
+ ${exerciseNotice(a)}</form>
+ <div class="hint" id="hint" ${hint?'':'hidden'}>${esc(a.details?.hint||t.hint)}</div>
  <div id="response" aria-live="polite"></div>
  <button id="theory" data-act="theory" class="link" aria-controls="explain"></button>
  <div id="explain" class="explain" hidden></div>
  <details class="work" ${d.note?'open':''}><summary>${ic('edit')}Ход решения и вопрос ${ic('down')}</summary>
  <textarea id="note" maxlength="1600" placeholder="Напиши свои расчёты или задай вопрос по этому шагу…" aria-label="Ход решения и вопрос">${esc(d.note)}</textarea>
  <div class="between"><span class="sm" id="noteState">При проверке текст попадёт в журнал.</span><button class="linebtn" data-act="note">Сохранить в журнал</button></div></details></section>
- <div class="meta"><span>${t.lessonId?'Теория финансов · адаптация':'По мотивам ВШЭ · '+['Отчётность','TVM','Инвестиции','CAPM и WACC'][t.u]} №${t.number}</span><button class="plain" data-act="show">${ic('help')}${solution?'Скрыть разбор':'Показать разбор'}</button></div></div>`;
+ <div class="meta"><span>${a.details?'Адаптация · '+esc(a.details.source)+' · Вопрос о PVGO добавлен в тренажёре':(t.lessonId?'Теория финансов · адаптация':'По мотивам ВШЭ · '+['Отчётность','TVM','Инвестиции','CAPM и WACC'][t.u])+' №'+t.number}</span><button class="plain" data-act="show">${ic('help')}${solution?'Скрыть разбор':'Показать разбор'}</button></div></div>`;
  if(numeric)mountGrid(d,a);
  explain();respond();
  $('#answerForm').onsubmit=e=>{e.preventDefault();check()};
@@ -265,7 +293,7 @@ function respond(){
   lab.hidden=!flags.length||flags.length===1;lab.className=flags[i]?'good':'bad';lab.textContent=flags[i]?'Верно':'Проверь выбор';
   el.setAttribute('aria-invalid',String(!!flags.length&&!flags[i]));
  });
- let why=t.hint;
+ let why=a.details?.hint||t.hint;
  if(t.id==='F2'&&flags[0]&&!flags[1])why='NOPAT рассчитан верно. Верни амортизацию, затем вычти стоимость оборудования и прирост оборотного капитала.';
  if(t.id==='F3'&&flags[0]&&flags[1]&&!flags[3])why='Для срока хранения раздели средние запасы на себестоимость и умножь на 365. Выручка здесь не нужна.';
  if(flags.length===1&&!win&&!a.fields[0].options){
@@ -276,9 +304,9 @@ function respond(){
  const canNext=taskIndex()<practiceSteps.length-1;
  box.innerHTML=(flags.length?`<div class="feedback ${win?'':'fail'}"><h3>${ic(win?'check':'edit')}${win?'Верно!':flags.length>1?'Верно '+n+' из '+flags.length:'Попробуй ещё раз'}</h3>
  <p>${win?esc(output(t,vr(),[],true)):esc(why)}</p></div>`:'')+
- (solution?`<div class="solution"><h3>Решение по шагам</h3><ol>${a.solution.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${sheetRefs(t)}</div>`:'')+
+ (solution?`<div class="solution"><h3>Решение по шагам</h3><ol>${a.solution.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${a.details?'<p class="sm">'+esc(a.details.change)+'</p>':''}${sheetRefs(t)}</div>`:'')+
  (flags.length||solution?`<div class="bottom">${win?`<button class="primary" data-act="${canNext?'next':'log'}">${nextTaskLabel()}</button>`:''}
- ${solution&&!t.lessonId?'<button data-act="variant" class="link">Решить с другими числами</button>':''}${!win&&flags.length?'<button class="plain" data-act="retry">Исправить ответ</button>':''}</div>`:'');
+ ${solution&&!t.lessonId?'<button data-act="variant" class="link">'+(a.details?'Другой вариант':'Решить с другими числами')+'</button>':''}${!win&&flags.length?'<button class="plain" data-act="retry">Исправить ответ</button>':''}</div>`:'');
 }
 function check(){
  const answers=grade(activeTask(),vr(),draft().values),invalid=answers.indexOf(null);
@@ -399,8 +427,9 @@ document.addEventListener('change',e=>{
 function log(){
  const s=totals(),scount=s.checks.filter(pass).length;
  const rows=events.slice().reverse().filter(e=>logFilter==='all'||(logFilter==='notes'?e.note:s.miss.includes(e)));
- $('#main').innerHTML=`<div class="trail">Журнал занятий</div><h1>Результаты</h1><p class="sm" style="margin-bottom:14px">Разминки · ${course.filter(t=>done(t.mini)).length} из 25 &nbsp; Дополнительные задачи · ${additional.filter(done).length} из ${additional.length}</p>
- <div class="box metric"><div><b>${s.done} из 25</b><span class="sm">Основных задач</span></div><div><b>${scount} из ${s.checks.length}</b><span class="sm">Верных попыток с разминкой</span></div><div><b>${s.miss.length}</b><span class="sm">На повторение</span></div></div>
+ $('#main').innerHTML=`<div class="trail">Журнал занятий</div><h1>Результаты</h1><p class="sm" style="margin-bottom:14px">Разминки · ${course.filter(t=>done(t.mini)).length} из ${course.length} &nbsp; Дополнительные задачи · ${additional.filter(done).length} из ${additional.length}</p>
+ <div class="box metric"><div><b>${s.done} из ${course.length}</b><span class="sm">Основных задач</span></div><div><b>${scount} из ${s.checks.length}</b><span class="sm">Верных попыток с разминкой</span></div><div><b>${s.miss.length}</b><span class="sm">На повторение</span></div></div>
+ ${exam?examJournal():''}
  ${journalPanel()}
  <div class="filters">${[['all','Весь журнал'],['errors','К повторению'],['notes','С записями']].map(([k,l])=>`<button aria-pressed="${logFilter===k}" data-act="logfilter" data-f="${k}" class="${logFilter===k?'active':''}">${l}</button>`).join('')}</div>
  ${rows.length?rows.map(e=>{
@@ -418,13 +447,14 @@ function report(){
  const unique=items.filter(e=>{let k=e.id+'/'+e.v;if(ids.has(k))return false;ids.add(k);return true});
  const relevant=unique.filter((e,i)=>i===0||!pass(e)||historyFor(get(e.id),e.v).some(x=>x.note||x.type==='show'||(x.type==='check'&&!pass(x))));
  const lines=['КорпФин. Проверь мои решения и вопросы, объясни ошибки по шагам и дай похожую задачу по самой сложной теме.',
- `Решено ${s.done}/25 основных и ${additional.filter(done).length}/${additional.length} дополнительных. Проверок ${s.checks.length}, из них верных ${s.checks.filter(pass).length}. На повторение ${s.miss.length}.`];
+ `Решено ${s.done}/${course.length} основных и ${additional.filter(done).length}/${additional.length} дополнительных. Проверок ${s.checks.length}, из них верных ${s.checks.filter(pass).length}. На повторение ${s.miss.length}.`];
  function add(t,v,h){
   const a=t.variants[v];
   lines.push('',`${t.id} · ${t.title}${t.lessonId?'':', вариант '+(v+1)}`,exerciseText(t,v));
   for(const e of h)lines.push(`${date(e)} · ${statusOf(e,t)}${e.hint?' (подсказка)':''}. ${output(t,v,e.values)}${e.note?'\nЗапись ученика — '+e.note:''}`);
   if(h.length)lines.push('Ответ для сверки — '+output(t,v,[],true));
  }
+ if(exam&&examFinished(exam))appendExamReport(lines);
  for(const e of relevant)add(get(e.id),e.v,historyFor(get(e.id),e.v));
  const active=lastStudy==='reading'?now().mini:activeTask(),numV=active.mainId?0:vr();
  const d=active.mainId?(drafts[active.id+'-0']||{values:[''],note:''}):draft(),last=historyFor(active,numV).at(-1);
@@ -444,15 +474,19 @@ function share(){
 }
 function render(){
  menu(false);
+ if(location.hash==='#pvgo'&&(view!=='reading'||now().id!=='T9'))history.replaceState(null,'',location.pathname+location.search);
+ document.body.classList.toggle('testing',view==='exam');
  all('#tabs button').forEach(x=>{x.classList.toggle('active',x.dataset.act===view);x.setAttribute('aria-pressed',x.dataset.act===view)});
- side();syncLabel();
+ if(view==='exam')$('#side').replaceChildren();else side();
+ syncLabel();
  showInMenu($('#side .sel')?.closest('.topic-group'));
  $('[data-act="form"]').title='Поиск по формулам (/)';
- if(view==='reading')lecture();else if(view==='learn')learn();else if(view==='form')catalog();else log();
+ if(view==='exam')renderExam();else if(view==='reading')lecture();else if(view==='learn')learn();else if(view==='form')catalog();else log();
  document.title=$('#main h1').textContent+' · КорпФин';
 }
 document.addEventListener('input',e=>{
  const el=e.target;
+ if(view==='exam'){handleExamInput(el);return}
  if(el.dataset.choice!==undefined){changeChoice(el);return}
  if(el.id==='search'){find=el.value;showFormulas();return}
  if(el.id==='note'){draft().note=el.value;$('#noteState').textContent=stored?'Черновик в этом браузере':'Временный черновик';save();return}
@@ -461,7 +495,14 @@ document.addEventListener('input',e=>{
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button,[data-act]');if(!b)return;
  const {act,id,v,i,f}=b.dataset;
- if(['reading','learn','form','log','errors'].includes(act)){switchView(act==='errors'?'log':act,act==='errors');return}
+ if(view==='exam'){
+  if(act==='reading'||act==='exitExam')switchView(lastStudy);
+  else if(act==='startExam')startExam();
+  else if(act==='examStep')goExam(Number(i));
+  else if(act==='examNext')nextExam();
+  return;
+ }
+ if(['reading','learn','form','log','errors','exam'].includes(act)){switchView(act==='errors'?'log':act,act==='errors');return}
  switch(act){
  case 'sheetToggle':case 'sheetClear':case 'sheetAll':case 'sheetReset':case 'sheetUndo':updateSheet(b);break;
  case 'sheetDownload':downloadSheet();break;
@@ -520,7 +561,7 @@ document.addEventListener('click',async e=>{
  }
 });
 document.addEventListener('keydown',e=>{
- if($('#modal').open||e.isComposing||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(view==='exam'||$('#modal').open||e.isComposing||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'){
   if(document.body.classList.contains('menu')){menu(false);$('[data-act="menu"]').focus()}
   else if(view==='form'){e.preventDefault();switchView(lastStudy)}

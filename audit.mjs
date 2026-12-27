@@ -123,7 +123,7 @@ function run(cases){
     }
     return '4 раздела';
    case 'choice':tab('learn');act('variant');ok(now()===t&&vr()===1&&el('.question').textContent===t.variants[1].q&&JSON.stringify(t.variants[0].data)!==JSON.stringify(variant().data));return 'Вариант 2';
-   case 'progress':tab('learn');correct();submit();ok(el('progress').value===1&&el('progress').max===25&&done(t));return '1 / 25';
+   case 'progress':tab('learn');correct();submit();ok(el('progress').value===1&&el('progress').max===course.length&&done(t));return '1 / '+course.length;
    case '-feed':
    case '-art':{
     const p=el('#meaning'),top=p.offsetTop,block=document.createElement('section');
@@ -169,7 +169,7 @@ function run(cases){
    ok(activeTask()===t&&view==='learn'&&vr()===v,'выбор '+t.id);
    ok(!document.body.classList.contains('menu')&&!$('#main').inert,'закрыть меню');
   };
-  ok(additional.length===20&&practiceSteps.length===95,'число задач');
+  ok(additional.length===20&&practiceSteps.length===98,'число задач');
   const cap=get('F7');
   clean();goTheory(course[0]);openMenu();
   const toggle='.task-toggle[data-id="F7"]';
@@ -456,6 +456,81 @@ function run(cases){
   fill('#search','');act('sheetReset');fits();
   ok(readSheet().size===97,'восстановление исходной подборки');
  }
+ async function testMixed(fits){
+  clean();exam=null;
+  const lessonFrame=document.createElement('iframe');lessonFrame.hidden=true;
+  try{
+   await new Promise(resolve=>{lessonFrame.onload=resolve;lessonFrame.src='/fresh#pvgo';document.body.append(lessonFrame)});
+   const doc=lessonFrame.contentDocument;
+   ok(doc.querySelector('h1').textContent.includes('PVGO')&&doc.querySelectorAll('#tasks-T9 button').length===3,'ссылка на урок PVGO');
+  }finally{lessonFrame.remove()}
+  goto(get('T9'),0);
+  ok(!el('.meta').textContent.includes(variant().details.change),'данные раскрыты в подписи');
+  act('show');ok(el('.solution').textContent.includes(variant().details.change),'источник после решения');
+  act('show');events=[];
+  fill('[data-input="0"]','56,67');
+  const before=JSON.stringify(drafts);
+  try{
+   tab('exam');fits();
+   ok(view==='exam'&&location.hash==='#test'&&!el('#tabs').offsetWidth&&!el('#side').offsetWidth,'вход в тест');
+   act('startExam');fits();
+   const order=exam.rows.map(r=>r.key).join();
+   ok(exam.rows.length===20&&all('[data-act="examStep"]').length===20,'номера теста');
+   const submit=()=>click('#answerForm .primary');
+   let mathMiss=false,theoryMiss=false;
+   for(let i=0;i<20;i++){
+    const row=exam.rows[i],item=examItems.get(row.key),{a,kind}=item;
+    ok(exam.index===i&&!row.sent,'порядок '+i);
+    ok(!$('#hint')&&!$('#theory')&&!$('.formula')&&!$('.solution')&&!$('[data-act="show"]'),'подсказка в тесте');
+    type('/');ok(view==='exam','переход к формулам');
+    submit();ok(!row.sent&&el('#notice').textContent,'пустой ответ');
+    const wrong=kind==='math'?!mathMiss:!theoryMiss;
+    if(kind==='math'&&!mathMiss){
+     mathMiss=true;
+     await openSheet();ok(!$('.gridHelp')&&!$('#gridNote'),'подсказка в таблице');
+     fill('#cellC1','=5+7');click('#gridSend');ok(row.values.some(Boolean),'таблица в тесте');fits();
+    }else if(kind==='theory')theoryMiss=true;
+    for(const [j,f] of a.fields.entries()){
+     if(f.options){
+      const ids=wrong&&j===0?(f.value==='A'?'B':'A'):f.value;
+      for(const ch of ids)click('#choice'+j+ch);
+     }else fill('[data-input="'+j+'"]',wrong&&j===0?'-321078':f.value.toFixed(f.digits));
+    }
+    if(i===0){
+     click('[data-act="examStep"][data-i="5"]');
+     click('[data-act="examStep"][data-i="0"]');act('exitExam');
+     ok(view==='learn'&&$('#hint')&&!location.hash&&el('[data-input="0"]').value==='56,67','возврат в практику');
+     tab('exam');
+     const frame=document.createElement('iframe');frame.hidden=true;
+     try{
+      await new Promise(resolve=>{frame.onload=resolve;frame.src='/restore#test';document.body.append(frame)});
+      const doc=frame.contentDocument;
+      ok(doc.querySelectorAll('[data-act="examStep"]').length===20,'восстановление теста');
+      for(const [j,f] of a.fields.entries()){
+       const v=f.options?[...doc.querySelectorAll('[data-choice="'+j+'"]:checked')].map(n=>n.value).join(''):doc.querySelector('[data-input="'+j+'"]').value;
+       ok(v===row.values[j],'восстановление черновика');
+      }
+     }finally{frame.remove()}
+    }
+    submit();fits();
+    ok(row.sent&&!$('#answerForm')&&examCorrect(row)===!wrong,'отправка ответа '+item.key);
+    if(wrong){
+     ok(el('.feedback.fail').textContent.includes('Правильный ответ')&&el('.solution').textContent.includes(a.solution[0]),'разбор ошибки');
+     if(kind==='theory')ok(el('.feedback.fail').textContent.includes(a.fields[0].options['ABCD'.indexOf(a.fields[0].value[0])]),'верный вариант');
+    }
+    act('examNext');
+   }
+   fits();
+   ok(el('h1').textContent.includes('18 из 20')&&all('.exam-error').length===2,'итог');
+   click('.exam-error');ok($('#examFeedback')&&!$('#answerForm'),'повторный разбор');
+   act('examNext');ok(report().includes('Тест по всему курсу.'),'отчёт о тесте');
+   act('startExam');ok(exam.rows.every(r=>!r.sent)&&order!==exam.rows.map(r=>r.key).join(),'новая попытка');
+   ok(!events.length&&JSON.stringify(drafts)===before,'изоляция практики');
+  }finally{
+   if(view==='exam')switchView(lastStudy);
+   exam=null;save();
+  }
+ }
  async function iterate(){
   for(const [i,row] of cases.entries()){
    const width=row.trial==='menu'?390:(row.trial==='focus'||row.trial==='read'||i%2===0?1180:390);
@@ -494,7 +569,7 @@ function run(cases){
      if(i===0){
       goto(t,2);tab('form');fits();
       await testSheet(fits);
-      tab('log');fits();await testJournal(fits);await testWorksheet(fits);await testPractice(fits);
+      tab('log');fits();await testJournal(fits);await testWorksheet(fits);await testPractice(fits);await testMixed(fits);
      }
     }catch(e){extra.push([width,t.id,e.message])}
     if(i%10===0)await new Promise(resolve=>setTimeout(resolve,10));
