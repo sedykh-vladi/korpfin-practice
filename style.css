@@ -171,3 +171,29 @@ main:focus,.reading:focus,.reading .fhead:focus{outline:none}
  .sheet-picker span,.sheet-picker b{padding-inline:8px}
  .sheet-picker[aria-pressed=true] span:before{margin-right:3px}
 }
+
+/* Practical interpretation stays next to the relevant lesson or equation. */
+.lesson-reading{border-top:1px solid var(--line);margin-top:20px;padding-top:5px}
+.takeaways{margin:0;container-type:inline-size}
+.takeaways>div{display:grid;grid-template-columns:10.4rem minmax(0,1fr);gap:18px;padding:12px 0}
+.takeaways dt,.metric-purpose strong{font-weight:620;font-size:.95rem;color:#354abb;line-height:1.55}
+.takeaways dd,.metric-purpose{font-size:1rem;line-height:1.56;margin:0;color:#34435e;max-width:72ch;overflow-wrap:anywhere}
+.takeaway-conclusion dt{color:#17624b}
+.takeaway-risk dt{color:#914819}
+.takeaway-check dt{color:#485674}
+.takeaways>div:last-child{padding-bottom:0}
+.takeaways>div+div{border-top:1px solid var(--line)}
+.metric-purpose{margin:0 0 12px}
+.metric-purpose strong{margin-right:5px}
+.lf>details{border-top:1px solid #dfe4f1}
+.lf>details>summary{display:flex;justify-content:space-between;font-size:.93rem;min-height:42px;padding:8px 0;color:#34499c}
+.lf>details:last-child{margin-bottom:-7px}
+.lf .metric-reading[open]{margin-bottom:3px}
+.metric-reading .takeaways>div:first-child{padding-top:2px}
+.formula>.takeaways{margin-top:14px;border-top:1px solid var(--line)}
+.cycle-outcome{border-left:3px solid #9faef5;padding-left:15px;margin-top:16px}
+.cycle-outcome #cashEffect{font-weight:600;color:#273d88;margin-bottom:4px}
+.cycle-outcome #cycleCheck{margin-top:0;font-size:1rem}
+@container(max-width:38rem){
+ .takeaways>div{grid-template-columns:minmax(0,1fr);gap:4px}
+}
