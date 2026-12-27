@@ -45,6 +45,7 @@ for(const set of [...catalog.map(f=>[f]),catalog.slice(0,5),catalog.filter((_,i)
 }
 const getPage=(path,method='GET',user='test')=>worker.fetch(new Request('https://unit.test'+path,{method,headers:user?{'oai-authenticated-user-id':user}:{}}),env);
 const live=await (await getPage('/')).text();
+(await import('./diagrams.test.mjs')).testDiagrams(course,catalog,offlinePage,live);
 const readings=JSON.parse(fs.readFileSync('interpretation.json','utf8'));
 for(const [group,keys] of [[readings.lessons,course.map(t=>t.id)],[readings.metrics,catalog.map(f=>String(f.n))]]){
  assert.deepEqual(Object.keys(group).sort(),keys.sort());

@@ -15,26 +15,6 @@ function lectureFormula(n){
  <details><summary>Что означают буквы ${ic('down')}</summary><div class="legend">${f.legend.split('  ').map(x=>'<div>'+fmt(x)+'</div>').join('')}</div></details>
  <details class="metric-reading"><summary>${item.risk?'Вывод и возможный риск':'Вывод и условия расчёта'} ${ic('down')}</summary>${interpret(item,false)}</details></article>`;
 }
-function cycle(){
- return `<section class="cycle"><h3>Как срок оплаты влияет на деньги</h3>
- <p>Выручка за день равна 2 млн ₽. Товар хранится 25 дней. Поставщикам платим через 15 дней. Меняй срок оплаты и сравнивай с исходными 30 днями.</p>
- <div class="between"><label for="days">Когда клиенты платят</label><b id="daysOut"></b></div>
- <input type="range" id="days" min="10" max="60" step="1" value="30">
- <div class="meter" aria-hidden="true"><div class="stock">25 дн.</div><div id="wait"></div></div>
- <div class="keys"><span>Хранение</span><span>Ожидание оплаты</span></div>
- <div class="metric" aria-live="polite"><div><span>Обороты за год</span><b id="rot"></b></div><div><span>Долги клиентов</span><b id="debt"></b></div><div><span>Финансовый цикл</span><b id="ccc"></b></div></div>
- <div class="cycle-outcome" aria-live="polite" aria-atomic="true"><p id="cashEffect"></p><p id="cycleCheck"></p></div></section>`
-}
-function recalc(){
- const d=+$('#days').value;
- $('#daysOut').textContent=d+' дн.';$('#rot').textContent=(365/d).toLocaleString('ru-RU',{maximumFractionDigits:2});$('#wait').style.width=100*d/85+'%';
- $('#wait').textContent=d+' дн.';$('#debt').textContent=2*d+' млн ₽';$('#ccc').textContent=(25+d-15)+' дн.';
- $('#cashEffect').textContent=(d===30?'Один день отсрочки связывает 2 млн ₽. Попробуй сдвинуть ползунок до 20 дней.':(d<30?'Высвободится ':'Дополнительно потребуется ')+2*Math.abs(d-30)+' млн ₽. Изменение срока на '+Math.abs(d-30)+' дн. умножаем на 2 млн ₽ в день.');
- $('#cycleCheck').textContent=d===30?
-  'От оплаты поставщикам до получения денег проходит 40 дней. Бизнесу нужно покрыть расходы за этот срок.':
-  d>30?'Финансовый цикл удлинился до '+(d+10)+' дн. Если по договору покупатели должны платить через 30 дней, проверь просрочку. Хватит ли денег на ближайшие закупки?':
-  'Финансовый цикл сократился до '+(d+10)+' дн. Если покупателям дали скидку за быструю оплату, сравни потерю маржи с экономией на процентах.';
-}
 function lecture(){
  const t=now(),x=t.reading,m=t.mini,u=m.variants[0];
  const history=historyFor(m),last=history.filter(e=>e.type==='check').at(-1);
@@ -44,13 +24,14 @@ function lecture(){
  <h1>${esc(title)}</h1>
  <p class="why">${esc(x.why)}</p>
  <div class="toc" role="group" aria-label="Перейти к разделу урока">
- ${[['meaning','Суть'],['equations','Формулы'],['example','Пример'],['warmup','Разминка']].map(([id,label],i)=>`<button data-act="jump" data-id="${id}"><span>${i+1}</span>${label}</button>`).join('')}
+ ${[['meaning','Суть'],['scheme','Схема'],['equations','Формулы'],['example','Пример'],['warmup','Разминка']].map(([id,label],i)=>`<button data-act="jump" data-id="${id}"><span>${i+1}</span>${label}</button>`).join('')}
  </div>
  <div class="box reading" id="meaning" tabindex="-1"><div class="between"><h2>Краткая теория</h2><span class="sub">Слайды ${x.slides}</span></div>
  ${x.body.split('|').map(p=>'<p>'+esc(p)+'</p>').join('')}
  <section class="lesson-reading" aria-label="Применение расчёта">${interpret(interpretation.lessons[t.id])}</section>
+ ${lessonDiagrams.panel(t)}
  <h2 class="fhead" id="equations" tabindex="-1">Формулы из лекции</h2>${x.refs.map(lectureFormula).join('')}</div>
- <section class="box reading" id="example" tabindex="-1"><h2>Разберём пример</h2><p>${esc(t.example)}</p><div class="insight"><b>Что это значит</b><p>${esc(x.interpret)}</p></div>${t.id==='F4'?cycle():''}${sheetRefs(m)}</section>
+ <section class="box reading" id="example" tabindex="-1"><h2>Разберём пример</h2><p>${esc(t.example)}</p><div class="insight"><b>Что это значит</b><p>${esc(x.interpret)}</p></div>${sheetRefs(m)}</section>
  <section class="box reading" id="warmup" tabindex="-1"><div class="between"><h2>Проверь себя</h2><span class="tag">Разминка</span></div>
  <p>${esc(x.question)}</p>
  ${gridPanel(d)}
@@ -62,7 +43,7 @@ function lecture(){
  <button class="linebtn" id="askAboutTheory">Сохранить в журнал</button><p class="sm" id="askStatus" role="status"></p></details></section>
  <div class="between afterread"><button class="primary" data-act="practice">Перейти к задаче</button><span class="sm">Разминка не влияет на счёт основных задач</span></div>`;
  mountGrid(d,u,true);
- if(t.id==='F4'){recalc();$('#days').oninput=recalc}
+ lessonDiagrams.mount(t);
  const input=$('#quickValue'),box=$('#quickFeedback');
  function message(e){
   const ok=pass(e);
