@@ -311,11 +311,79 @@ function showFormulas(){
 }
 
 function date(e){return new Date(e.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+// A portable copy contains journal entries only. Never copy or enqueue server state.
+const journalFormat='korpfin-journal-v1';
+function journalPanel(){
+ if(server)return '';
+ return `<details class="journal-copy" ${stored?'':'open'}>
+ <summary>${ic(stored?'download':'help')}${stored?'Сохранить или перенести решения':'Автосохранение недоступно'}${ic('down')}</summary>
+ <p>${stored?'Решения сохраняются в этом браузере. Если очистить данные сайта, история исчезнет.':'Браузер не смог записать данные. Скачай копию до закрытия страницы.'}</p>
+ <p>Чтобы продолжить на другом устройстве, скачай журнал и открой файл там через «Загрузить журнал». В копию входят все попытки, разборы и заметки. Черновики, таблицы и подборка формул останутся здесь.</p>
+ <div class="row"><button class="linebtn" data-act="journalExport" ${events.length?'':'disabled'}>Скачать журнал</button>
+ <button class="linebtn" data-act="journalImport">Загрузить журнал</button></div>
+ <input type="file" id="journalFile" accept=".json,application/json" hidden>
+ </details>`;
+}
+function exportJournal(){
+ if(server||!events.length)return;
+ const blob=new Blob([JSON.stringify({format:journalFormat,events})],{type:'application/json'});
+ const link=document.createElement('a'),url=URL.createObjectURL(blob);
+ link.href=url;link.download='КорпФин_журнал_'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function readJournal(text){
+ const data=JSON.parse(text);
+ if(data?.format!==journalFormat||!Array.isArray(data.events)||!data.events.length||data.events.length>10000)throw Error('format');
+ const seen=new Set(events.map(e=>e.key)),fresh=[];
+ for(const raw of data.events){
+  const {id,v,at,key,type,values,note,hint}=raw;
+  const task=get(id);
+  if(!task||!Number.isInteger(v)||v<0||v>=task.variants.length||
+   typeof key!=='string'||!/^[a-z0-9-]{12,70}$/.test(key)||typeof at!=='string'||new Date(at).toISOString()!==at||
+   !['check','note','show'].includes(type)||typeof note!=='string'||note.length>1600||typeof hint!=='boolean'||
+   !Array.isArray(values)||values.length!==task.variants[v].fields.length||
+   !values.every(x=>typeof x==='string'&&x.length<=40)||(type==='check'&&grade(task,v,values).includes(null)))throw Error('entry');
+  if(!seen.has(key)){fresh.push({id,v,at,key,type,values,note,hint});seen.add(key)}
+ }
+ return fresh;
+}
+async function previewJournal(file){
+ if(server||!file)return;
+ if(file.size>16*1024*1024)return toast('Файл больше 16 МБ. Выбери копию журнала.');
+ let fresh;
+ try{fresh=readJournal(await file.text())}
+ catch{return toast('Не удалось прочитать журнал. Выбери JSON из этого тренажёра.')}
+ if(view!=='log'||$('#modal').open)return;
+ if(!fresh.length)return toast('Все записи уже есть в журнале');
+ const modal=$('#modal');
+ modal.innerHTML=`<h2 id="modalHeading">Добавить решения в журнал?</h2>
+ <p>Новых записей — ${fresh.length}. Твои решения и черновики сохранятся. Повторы пропускаются.</p>
+ <div class="row"><button class="primary" id="journalAdd">Добавить записи</button>
+ <button class="linebtn" data-act="close">Отмена</button></div>`;
+ $('#journalAdd').onclick=()=>{
+  modal.close();
+  const prior=events;
+  events=events.concat(fresh).sort((a,b)=>a.at.localeCompare(b.at));
+  save();
+  if(!stored){
+   events=prior;save();
+   return toast('Браузер не сохранил файл. Журнал остался без изменений.');
+  }
+  logFilter='all';render();toast('Добавлено записей — '+fresh.length);
+ };
+ modal.showModal();
+}
+document.addEventListener('change',e=>{
+ if(e.target.id!=='journalFile')return;
+ const [file]=e.target.files;e.target.value='';previewJournal(file);
+});
 function log(){
  const s=totals(),scount=s.checks.filter(pass).length;
  const rows=events.slice().reverse().filter(e=>logFilter==='all'||(logFilter==='notes'?e.note:s.miss.includes(e)));
  $('#main').innerHTML=`<div class="trail">Журнал занятий</div><h1>Результаты</h1><p class="sm" style="margin-bottom:14px">Пройдено разминок · ${course.filter(t=>done(t.mini)).length} из 25</p>
  <div class="box metric"><div><b>${s.done} из 25</b><span class="sm">Основных задач</span></div><div><b>${scount} из ${s.checks.length}</b><span class="sm">Верных попыток с разминкой</span></div><div><b>${s.miss.length}</b><span class="sm">На повторение</span></div></div>
+ ${journalPanel()}
  <div class="filters">${[['all','Весь журнал'],['errors','К повторению'],['notes','С записями']].map(([k,l])=>`<button aria-pressed="${logFilter===k}" data-act="logfilter" data-f="${k}" class="${logFilter===k?'active':''}">${l}</button>`).join('')}</div>
  ${rows.length?rows.map(e=>{
  const t=get(e.id),ok=pass(e),a=t.variants[e.v];
@@ -411,6 +479,8 @@ document.addEventListener('click',async e=>{
   record('note');$('#noteState').textContent='Запись добавлена в журнал';toast('Запись добавлена в журнал');break;
  case 'filter':filter=f;catalog();$('.filters .active').focus({preventScroll:true});break;
  case 'logfilter':logFilter=f;log();$('.filters .active').focus({preventScroll:true});break;
+ case 'journalExport':exportJournal();break;
+ case 'journalImport':$('#journalFile').click();break;
  case 'share':share();break;
  case 'close':$('#modal').close();break;
  case 'copy':{
