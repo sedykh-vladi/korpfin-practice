@@ -3,7 +3,7 @@ function gridPanel(d){
  <summary><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Таблица расчётов ${ic('down')}</summary>
  <div id="gridBody"></div></details>`;
 }
-function mountGrid(d,task,mini=false){
+function mountGrid(d,task,mini=false,examMode=false){
  const panel=$('#gridPanel'),body=$('#gridBody');
  const make=()=>({...gridSeed(mini?[]:task.data),layout:2});
  // Never move old cells under a saved formula. Keep a separate sheet for the old layout.
@@ -88,6 +88,11 @@ function mountGrid(d,task,mini=false){
    <p>Работают +, −, *, /, ^, скобки и проценты. Дроби можно писать с запятой или точкой. Аргументы разделяй точкой с запятой. Доступны СУММ, СРЗНАЧ, МИН, МАКС, КОРЕНЬ, ABS, СТЕПЕНЬ, ОКРУГЛ и ЧПС. В <code>=ЧПС(10%;B2:B4)-B1</code> потоки начинаются с первого года.</p>
    <p>Enter завершает ввод, Tab переходит вправо. Можно вставить диапазон из Excel. Выбери результат и нажми «В ответ». Для доли 0,15 включи «Доля × 100», для числа 15 отключи. При изменении вычислений перенеси ответ заново.</p>
    <p>Таблица сохраняется на этом устройстве для текущего варианта. В журнал попадут только ответы и то, что ты добавишь в запись.</p></details>`;
+  if(examMode){
+   $('#gridNote').remove();
+   $('.gridHelp').remove();
+   $('#gridFx').placeholder='Ввод данных';
+  }
   if($('#gridTarget')){
    $('#gridTarget').value=String(g.field);
    $('#gridTarget').onchange=e=>{g.field=Number(e.target.value);saveGrid();showResult()};
@@ -107,7 +112,7 @@ function mountGrid(d,task,mini=false){
    $('#gridMore').disabled=g.rows>=gridLimit;
    saveGrid();paint();cell('A'+(old+1)).focus();
   };
-  $('#gridNote').onclick=()=>{
+  if(!examMode)$('#gridNote').onclick=()=>{
    const note=$(mini?'#quickNote':'#note');
    if(!Object.values(g.cells).some(raw=>raw.trim().startsWith('='))){$('#gridStatus').textContent='Сначала введи формулу со знака =.';return}
    const rows=[];

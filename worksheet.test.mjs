@@ -50,7 +50,7 @@ export function testGrid(course){
  const f=api.gridSeed(course[0].variants[0].data);
  assert.equal(f.cells.A2,'Банковские кредиты, млн ₽');
  assert.equal(evaluate('-(B1+B3-B4)',f.cells).value,-13);
- assert.equal(count,88);
+ assert.equal(count,91);
  assert.equal(api.gridSeed().address,'A1');
  console.log('Worksheet formulas, invalid input, cycles and',count,'data sets passed');
 }

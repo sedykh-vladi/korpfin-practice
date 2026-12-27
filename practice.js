@@ -40,7 +40,7 @@ function topicMenu(t,stats){
  const steps=practiceSteps.filter(step=>step.topic===t).map(({task,v})=>{
   const last=historyFor(task,v).filter(e=>e.type!=='note').at(-1);
   const state=!last?'':pass(last)?'solved':'again';
-  const label=task.lessonId?'№'+task.number+' · '+task.name:'Вариант '+(v+1);
+  const label=task.lessonId?'№'+task.number+' · '+task.name:'Вариант '+(v+1)+(task.variants[v].details?' · '+task.variants[v].details.label:'');
   const current=view==='learn'&&task===activeTask()&&v===vr();
   return {task,v,state,label,current};
  });
