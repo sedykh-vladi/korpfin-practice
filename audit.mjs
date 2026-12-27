@@ -22,7 +22,7 @@ function run(cases){
  };
  function apply(trial,i,t){
   const reading=t.reading;
-  const correct=()=>variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',String(f.value).replace('.',',')));
+  const correct=()=>variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',f.value.toFixed(f.digits).replace('.',',')));
   const submit=()=>click('#answerForm .primary');
   const fail=()=>{correct();fill('[data-input="0"]','-9876543,21');submit();ok($('#response .fail'),'нет ошибки')};
   const field='[data-input="0"]';
@@ -64,7 +64,7 @@ function run(cases){
    case 'example':ok(el('#example > p').textContent===t.example&&el('.insight p').textContent===reading.interpret);return 'Вывод совпал';
    case 'step':act('practice');ok(view==='learn'&&now()===t&&el('.question').textContent===variant().q);return 'Условие совпало';
    case 'warm':
-    fill('#quickValue',String(reading.value).replace('.',','));click('#quick .primary');
+    fill('#quickValue',reading.value.toFixed(t.mini.variants[0].fields[0].digits).replace('.',','));click('#quick .primary');
     ok($('#quickFeedback .feedback:not(.fail)')&&done(t.mini)&&totals().done===0);return '1 разминка, 0 задач';
    case 'return':{
     tab('learn');fill(field,'17,04');fill('#note','Тест '+i);
@@ -146,7 +146,7 @@ function run(cases){
    frameElement.width=width;void frameElement.offsetWidth;
    const t=row.trial==='cycle'?get('F4'):course[i%course.length];
    const r={i,lesson:t.id,width};
-   status.textContent=(i+1)+' / '+cases.length+' · '+row.name;
+   status.textContent=(i+1)+' / '+cases.length+' · '+row.name+' · '+row.note;
    try{
     clean();goTheory(t);ok(innerWidth===width,'ширина '+innerWidth);
     r.detail=apply(row.trial,i,t);
@@ -162,11 +162,12 @@ function run(cases){
     try{
      clean();goTheory(t);
      const fits=()=>ok(document.documentElement.scrollWidth<=innerWidth+1,'ширина '+document.documentElement.scrollWidth+' в '+view);
-     fits();apply('example',i,t);apply('details',i,t);apply('reveal',i,t);fits();
+     fits();apply('example',i,t);apply('details',i,t);apply('warm',i,t);fits();apply('reveal',i,t);fits();
      for(let v=0;v<3;v++){
       goto(t,v);fits();
-      variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',String(f.value).replace('.',',')));
+      variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',f.value.toFixed(f.digits).replace('.',',')));
       click('#answerForm .primary');ok($('#response .feedback:not(.fail)'),'проверка варианта '+v);fits();
+      act('theory');ok(!el('#explain').hidden&&$('#explain .formula'),'формулы задачи');fits();
      }
      if(i===0){tab('form');fits();tab('log');fits()}
     }catch(e){extra.push([width,t.id,e.message])}

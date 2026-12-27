@@ -98,7 +98,7 @@ function toolbar(reading){
  return `<div class="between lessonbar">
  <div class="trail"><span>${units[t.u]}</span>${ic('right')}${reading?'Тема':'Задача'} ${arr.indexOf(t)+1} из ${arr.length}</div>
  <div class="arrows row">
- <button class="focusBtn" data-act="focus" aria-pressed="false" title="Скрыть программу">${ic('focus')}Фокус</button>
+ <button class="focusBtn" data-act="focus" title="Скрыть программу">${ic('focus')}Фокус</button>
  <button class="mini" data-act="pin" aria-pressed="${pinned}" title="${pinned?'Удалить закладку':'Добавить закладку'}" aria-label="Закладка">${ic('pin')}</button>
  <button class="mini" data-act="${reading?'priorReading':'prev'}" aria-label="${reading?'Предыдущая тема':'Предыдущая задача'}" ${index===0?'disabled':''}>${ic('left')}</button>
  <button class="mini" data-act="${reading?'nextReading':'next'}" aria-label="${reading?'Следующая тема':'Следующая задача'}" ${index===course.length-1?'disabled':''}>${ic('right')}</button>
@@ -106,8 +106,7 @@ function toolbar(reading){
 }
 function toggleFocus(enable){
  document.body.classList.toggle('focused',enable);
- const btn=$('[data-act="focus"]');
- if(btn)btn.setAttribute('aria-pressed',String(enable));
+
 }
 function menu(open){
  document.body.classList.toggle('menu',open);
