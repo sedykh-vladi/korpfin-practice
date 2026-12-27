@@ -168,6 +168,55 @@ function run(cases){
   if(!$('#cellA1'))await new Promise(resolve=>setTimeout(resolve,10));
   ok($('#cellA1'),'открытие таблицы');
  }
+ async function testSheet(fits){
+  const next=()=>new Promise(resolve=>setTimeout(resolve,20));
+  const select=n=>'.sheet-picker[data-n="'+n+'"]';
+  const verify=(selector,on)=>{
+   const b=el(selector);
+   ok(b.getAttribute('aria-pressed')===String(on)&&b.querySelector('span').textContent===(on?'В шпаргалке':'Не в шпаргалке')&&
+    b.querySelector('b').textContent===(on?'Убрать':'Добавить')&&b.offsetWidth>0,'статус '+selector);
+  };
+  ok(sheetSelection.size===97&&all('.sheet-picker').length===110,'стартовый набор');
+  for(const node of all('.formula-row')){
+   const button=node.querySelector('button').getBoundingClientRect();
+   const heading=node.querySelector('summary').getBoundingClientRect();
+   ok(button.left>=heading.right-1||heading.top>=button.bottom-1,'перекрыт заголовок '+node.dataset.n);
+  }
+  click('[data-f="my"]');fits();ok(all('.formula').length===97);
+  click(select(84));ok(all('.formula').length===96&&!$(select(84)),'исключение из списка');
+  click('[data-f="rest"]');fits();ok(all('.formula').length===14);
+  verify(select(84),false);click(select(84));
+  act('sheetClear');ok(el('.sheet-link').disabled&&readSheet().size===0,'пустой список');
+  act('sheetUndo');ok(readSheet().size===97);
+  act('sheetAll');ok(sheetSelection.size===110&&!$('.formula'));
+  act('sheetReset');ok(sheetSelection.size===97);
+  act('sheetClear');click('[data-f="all"]');
+  tab('reading');click('#example .sheet-refs summary');await next();
+  verify('.lf '+select(84),false);click('.lf '+select(84));verify('#example '+select(84),true);fits();
+  tab('learn');if(!theory)act('theory');
+  fill('[data-input="0"]','25,3');verify('#explain '+select(84),true);
+  act('show');click('.solution .sheet-refs summary');await next();
+  click('.solution '+select(84));verify('#explain '+select(84),false);
+  ok(el('[data-input="0"]').value==='25,3','сохранение ответа');
+  click('#explain '+select(146));fits();
+  tab('log');click('.entry > details > summary');click('.entry .sheet-refs summary');await next();
+  verify('.entry '+select(146),true);click('.entry '+select(106));fits();
+  tab('form');fill('#search','84');verify(select(84),false);
+  ok(readSheet().size===2&&readSheet().has(146)&&readSheet().has(106),'сохранение выбора');
+  const original=HTMLAnchorElement.prototype.click;
+  let href,name;
+  try{
+   HTMLAnchorElement.prototype.click=function(){href=this.href;name=this.download};
+   click('.sheet-link');
+  }finally{HTMLAnchorElement.prototype.click=original}
+  ok(name==='КорпФин_А4_2.pdf'&&href.startsWith('blob:'),'выгрузка');
+  const file=await (await fetch(href)).blob();
+  const actual=new Uint8Array(await file.arrayBuffer());
+  const expected=createSheetPDF([ff(106),ff(146)],sheetData,sheetFont);
+  ok(file.type==='application/pdf'&&actual.length===expected.length&&actual.every((v,i)=>v===expected[i]),'состав PDF при поиске');
+  fill('#search','');act('sheetReset');fits();
+  ok(readSheet().size===97,'восстановление исходной подборки');
+ }
  async function iterate(){
   for(const [i,row] of cases.entries()){
    const width=row.trial==='menu'?390:(row.trial==='focus'||row.trial==='read'||i%2===0?1180:390);
@@ -199,10 +248,7 @@ function run(cases){
      }
      if(i===0){
       tab('form');fits();
-      const link=el('.sheet-link');
-      ok(link.download==='Мой_выбор_А4.pdf'&&link.href.startsWith('data:application/pdf;base64,JVBERi0')&&link.offsetWidth>0,'ссылка на PDF');
-      click('[data-f="my"]');fits();
-      ok(el('.sheet-link').href===link.href&&all('.formula').length===97,'подборка PDF');
+      await testSheet(fits);
       tab('log');fits();await testWorksheet(fits);
      }
     }catch(e){extra.push([width,t.id,e.message])}
