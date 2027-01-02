@@ -29,7 +29,7 @@ function setTask(t,v){
 function exerciseText(t,v){
  const a=t.variants[v];
  return [a.intro,a.data.map(pair=>pair.join(' — ')).join(', '),a.assumption,a.q,
-  ...a.fields.filter(f=>f.options).map(f=>f.options.map((s,i)=>'ABCD'[i]+'. '+s).join(' '))]
+  ...a.fields.filter(f=>f.options&&!f.rubric).map(f=>f.options.map((s,i)=>'ABCD'[i]+'. '+s).join(' '))]
   .filter(Boolean).join(' ');
 }
 // The topic label opens theory. Its adjacent disclosure controls the practice rows.
@@ -40,7 +40,7 @@ function topicMenu(t,stats){
  const steps=practiceSteps.filter(step=>step.topic===t).map(({task,v})=>{
   const last=historyFor(task,v).filter(e=>e.type!=='note').at(-1);
   const state=!last?'':pass(last)?'solved':'again';
-  const label=task.lessonId?'№'+task.number+' · '+task.name:'Вариант '+(v+1)+(task.variants[v].details?' · '+task.variants[v].details.label:'');
+  const label=task.paper?'Экзамен '+task.paper.form+' · №'+task.paper.n+' · '+task.name:task.lessonId?'№'+task.number+' · '+task.name:'Вариант '+(v+1)+(task.variants[v].details?' · '+task.variants[v].details.label:'');
   const current=view==='learn'&&task===activeTask()&&v===vr();
   return {task,v,state,label,current};
  });

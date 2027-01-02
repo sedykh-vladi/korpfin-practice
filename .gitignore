@@ -12,3 +12,5 @@ node_modules/
 *.log
 КорпФин_разбор*.txt
 КорпФин_журнал*.json
+# Keep original course handouts local.
+sources/*.docx

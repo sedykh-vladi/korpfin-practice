@@ -9,6 +9,7 @@ function grade(t,v,values){
  return fields.map((f,i)=>{
  if(f.options){
   const value=values[i];
+  if(f.rubric&&value==='-')return false;
   const canonical=f.options.map((_,j)=>'ABCD'[j]).filter(ch=>value?.includes(ch)).join('');
   if(!value||value!==canonical||(f.value.length===1&&value.length!==1))return null;
   return value===f.value;
@@ -22,6 +23,7 @@ function output(t,v,values,correct=false){
  return t.variants[v].fields.map((f,i)=>{
   if(f.options){
    const answer=correct?f.value:values[i];
+   if(f.rubric&&!correct)return 'Самооценка — '+(answer||'').replace('-','').length+' из 4';
    const words=f.options.map((s,k)=>answer?.includes('ABCD'[k])?s:'').filter(Boolean);
    return f.name+' — '+(words.join(' / ')||'—');
   }
@@ -31,6 +33,7 @@ function output(t,v,values,correct=false){
 function statusOf(e,t){
  if(e.type==='note')return 'Вопрос';
  if(e.type==='show')return 'Открыт разбор';
+ if(t.variants[e.v].essay)return 'Самооценка · '+e.values[0].replace('-','').length+' из 4';
  const verdict=grade(t,e.v,e.values);
  return verdict.every(Boolean)?'Верно':'Ошибка';
 }

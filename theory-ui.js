@@ -26,7 +26,7 @@ function lecture(){
  <div class="toc" role="group" aria-label="Перейти к разделу урока">
  ${[['meaning','Суть'],['scheme','Схема'],['equations','Формулы'],['example','Пример'],['warmup','Разминка']].map(([id,label],i)=>`<button data-act="jump" data-id="${id}"><span>${i+1}</span>${label}</button>`).join('')}
  </div>
- <div class="box reading" id="meaning" tabindex="-1"><div class="between"><h2>Краткая теория</h2><span class="sub">Слайды ${x.slides}</span></div>
+ <div class="box reading" id="meaning" tabindex="-1"><div class="between"><h2>Краткая теория</h2><span class="sub">${t.id==='T11'?'':'Слайды '}${x.slides}</span></div>
  ${x.body.split('|').map(p=>'<p>'+esc(p)+'</p>').join('')}
  <section class="lesson-reading" aria-label="Применение расчёта">${interpret(interpretation.lessons[t.id])}</section>
  ${lessonDiagrams.panel(t)}

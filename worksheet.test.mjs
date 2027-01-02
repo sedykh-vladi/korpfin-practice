@@ -26,15 +26,17 @@ export function testGrid(course){
  assert.equal(calc({B1:'=10*5',C1:'=B1+2'})('C1').value,52);
  let count=0;
  for(const t of course.flatMap(x=>[x,...x.extras]))for(const v of t.variants){
-  assert.equal(v.solution.filter(s=>s.startsWith('Выбор данных.')).length,1,t.id);
-  assert(!/лишн|не использ|не нуж|исключены из расчёта|не понадоб|для отвлечения/i.test([v.intro,v.assumption,...v.data.flat()].join(' ')),t.id);
-  assert(v.data.length>=3&&v.data.every(row=>row.length===2),t.id);
-  assert.equal(new Set(v.data.map(row=>row[0])).size,v.data.length,t.id);
-  if(t.id==='C6')assert.deepEqual(v.data.filter(([k])=>k.startsWith('Акция')).map(([k])=>k.at(-1)),['1','2','3','4']);
+  const data=v.givens||v.data;
+  if(v.original&&!v.fields.some(f=>!f.options)){assert(v.q&&v.fields[0].options.length===4);continue}
+  if(!v.original)assert.equal(v.solution.filter(s=>s.startsWith('Выбор данных.')).length,1,t.id);
+  assert(!/лишн|не использ|не нуж|исключены из расчёта|не понадоб|для отвлечения/i.test([v.intro,v.assumption,...data.flat()].join(' ')),t.id);
+  assert(data.length>=3&&data.every(row=>row.length===2),t.id);
+  assert.equal(new Set(data.map(row=>row[0])).size,data.length,t.id);
+  if(t.id==='C6')assert.deepEqual(data.filter(([k])=>k.startsWith('Акция')).map(([k])=>k.at(-1)),['1','2','3','4']);
   if(!v.fields.some(f=>!f.options))continue;
-  const g=api.gridSeed(v.data),c=api.gridCalculate(g.cells,g.rows);
+  const g=api.gridSeed(data),c=api.gridCalculate(g.cells,g.rows);
   const values=Object.keys(g.cells).filter(k=>k.startsWith('B'));
-  const source=v.data.flatMap(([label,value])=>{
+  const source=data.flatMap(([label,value])=>{
    const numbers=String(value).match(/[+−-]?[0-9]+(?:[.,][0-9]+)?%?/g);
    assert(numbers,t.id+' '+label);
    return numbers.map(n=>[label,Number(n.replace('−','-').replace(',','.').replace('%',''))/(n.endsWith('%')?100:1)]);
@@ -50,7 +52,7 @@ export function testGrid(course){
  const f=api.gridSeed(course[0].variants[0].data);
  assert.equal(f.cells.A2,'Банковские кредиты, млн ₽');
  assert.equal(evaluate('-(B1+B3-B4)',f.cells).value,-13);
- assert.equal(count,91);
+ assert.equal(count,118);
  assert.equal(api.gridSeed().address,'A1');
  console.log('Worksheet formulas, invalid input, cycles and',count,'data sets passed');
 }

@@ -169,7 +169,7 @@ function run(cases){
    ok(activeTask()===t&&view==='learn'&&vr()===v,'выбор '+t.id);
    ok(!document.body.classList.contains('menu')&&!$('#main').inert,'закрыть меню');
   };
-  ok(additional.length===20&&practiceSteps.length===98,'число задач');
+  ok(additional.length===46&&practiceSteps.length===139,'число задач');
   const cap=get('F7');
   clean();goTheory(course[0]);openMenu();
   const toggle='.task-toggle[data-id="F7"]';
@@ -191,6 +191,10 @@ function run(cases){
   fill('[data-input="0"]',variant().fields[0].value);click('#answerForm .primary');
   ok($(step(cap,2)+' .solved')&&!$(step(cap,1)+' .solved')&&totals().done===1,'отдельные статусы');
   ok(el(toggle).textContent.includes('1 / 3'),'счётчик вариантов');
+  act('bank');fits();
+  ok(location.hash==='#exam-bank'&&all('.paper').length===2&&all('.paper button').length===26,'указатель экзамена');
+  click('.paper button[data-id="D26V2Q7"]');ok(now()===get('I7')&&activeTask()===get('D26V2Q7'),'из варианта в тему');
+  click('.bank-back');ok(view==='bank','обратно в список');
   for(const t of additional){
    clean();goto(ownerOf(t),2);fill('#note','основная');
    openMenu();fits();
@@ -206,7 +210,12 @@ function run(cases){
     ok(all('#gridTarget option').length<=a.fields.filter(f=>!f.options).length,'только числовые поля');
     click('#gridPanel summary');
    }
-   fill('#note','запись '+t.id);
+   if(a.essay){
+    ok(!$('#sample')&&!$('.choices'),'критерии до ответа');
+    fill('#essayText','запись '+t.id);submit();fits();
+    ok(el('#sample').textContent.includes(a.solution[0])&&el('#essayText').readOnly,'образец после ответа');
+    submit();ok($('.feedback.fail')&&el('#response').textContent.includes('0 из 4'),'частичная самооценка');
+   }else fill('#note','запись '+t.id);
    a.fields.forEach((f,i)=>{
     if(!f.options)fill('[data-input="'+i+'"]',f.value.toFixed(f.digits).replace('.',','));
     else for(const ch of f.value)click('#choice'+i+ch);
@@ -214,12 +223,12 @@ function run(cases){
    const correct=[...draft().values];
    act('hint');submit();fits();
    ok(done(t)&&!done(now())&&totals().done===0&&el(step(t)+' .solved')&&$('.feedback:not(.fail)'),t.id+' проверка и прогресс');
-   act('show');ok(el('.solution').textContent.includes('Выбор данных.')&&el('.solution').textContent.includes(a.solution[0]),t.id+' разбор');
+   act('show');ok((a.original||el('#response .solution').textContent.includes('Выбор данных.'))&&el('#response .solution').textContent.includes(a.solution[0]),t.id+' разбор');
    act('theory');ok($('#explain .formula')&&el('#explain .num').textContent==='№'+t.refs[0],t.id+' формулы');fits();
    pick(ownerOf(t),2);ok(vr()===2&&el('#note').value==='основная','черновик основной');
-   pick(t);ok(el('#note').value==='запись '+t.id&&JSON.stringify(draft().values)===JSON.stringify(correct),'черновик '+t.id);
+   pick(t);ok(el(a.essay?'#essayText':'#note').value==='запись '+t.id&&JSON.stringify(draft().values)===JSON.stringify(correct),'черновик '+t.id);
    tab('log');ok(el('.entry').textContent.includes(t.title),'журнал '+t.id);
-   click('.entry [data-act="go"]');ok(activeTask()===t&&el('#note').value==='запись '+t.id,'переход из журнала');
+   click('.entry [data-act="go"]');ok(activeTask()===t&&el(a.essay?'#essayText':'#note').value==='запись '+t.id,'переход из журнала');
    const before=taskIndex();
    act('prev');ok(taskIndex()===before-1,'предыдущая');act('next');ok(activeTask()===t,'следующая');
    tab('reading');ok(now()===ownerOf(t)&&$('#meaning'),'урок');tab('learn');ok(activeTask()===t,'возврат к упражнению');
@@ -241,6 +250,11 @@ function run(cases){
   clean();
  }
  function checkFacts(a){
+  if(a.original){
+   ok(el('.paper-prompt').textContent===a.q&&!$('.fact')&&!$('.solution'),'исходное условие');
+   if(a.fields[0].options&&!a.essay)ok(all('.choices label').every((node,i)=>node.textContent.includes(a.fields[0].options[i])),'варианты ответа');
+   return;
+  }
   const cards=all('#exercise .fact');
   ok(cards.length===a.data.length&&cards.length>0,'все показатели');
   cards.forEach((card,i)=>{
@@ -490,6 +504,10 @@ function run(cases){
      await openSheet();ok(!$('.gridHelp')&&!$('#gridNote'),'подсказка в таблице');
      fill('#cellC1','=5+7');click('#gridSend');ok(row.values.some(Boolean),'таблица в тесте');fits();
     }else if(kind==='theory')theoryMiss=true;
+    if(a.essay){
+     fill('#essayText','Мой развёрнутый ответ.');submit();fits();
+     ok(el('#sample').textContent.includes(a.solution[0])&&!row.sent,'проверка по критериям');
+    }
     for(const [j,f] of a.fields.entries()){
      if(f.options){
       const ids=wrong&&j===0?(f.value==='A'?'B':'A'):f.value;
@@ -515,7 +533,7 @@ function run(cases){
     submit();fits();
     ok(row.sent&&!$('#answerForm')&&examCorrect(row)===!wrong,'отправка ответа '+item.key);
     if(wrong){
-     ok(el('.feedback.fail').textContent.includes('Правильный ответ')&&el('.solution').textContent.includes(a.solution[0]),'разбор ошибки');
+     ok(el('.feedback.fail').textContent.includes(a.essay?'Самооценка':'Правильный ответ')&&el('.solution').textContent.includes(a.solution[0]),'разбор ошибки');
      if(kind==='theory')ok(el('.feedback.fail').textContent.includes(a.fields[0].options['ABCD'.indexOf(a.fields[0].value[0])]),'верный вариант');
     }
     act('examNext');
