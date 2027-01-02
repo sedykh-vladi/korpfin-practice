@@ -18,7 +18,7 @@ function run(cases){
  const clean=()=>{
   if($('#modal').open)$('#modal').close();
   pins.clear();positions.clear();events=[];drafts={};picked={};queue=[];
-  filter=logFilter='all';find='';toggleFocus(false);
+  filter=logFilter='all';find='';
  };
  function apply(trial,i,t){
   const reading=t.reading;
@@ -91,8 +91,11 @@ function run(cases){
    case 'reveal':
     tab('learn');ok(!$('.solution'),'решение открыто заранее');act('show');ok(all('.solution li').length===variant().solution.length,'не все шаги');act('show');ok(!$('.solution'),'решение не закрылось');return 'Разбор скрыт';
    case 'focus':
-    act('focus');ok(document.body.classList.contains('focused')&&!el('#side').offsetWidth&&el('.exitFocus').offsetWidth);
-    type('Escape');ok(!document.body.classList.contains('focused')&&now()===t);return 'Esc → урок';
+    checkToolbar();
+    act('pin');tab('learn');checkToolbar();
+    ok(el('.lessonbar [data-act="pin"]').getAttribute('aria-pressed')==='true','закладка в практике');
+    act('pin');tab('reading');ok(now()===t&&!pins.has(t.id),'возврат к уроку');
+    return 'Закладка и навигация';
    case 'retry':
     tab('learn');fail();act('retry');ok(document.activeElement===el(field));correct();submit();
     ok(!totals().miss.length&&done(t)&&!$('.fail'));return 'Ошибка исправлена';
@@ -140,6 +143,13 @@ function run(cases){
    }
    default:throw Error(trial);
   }
+ }
+ function checkToolbar(){
+  const buttons=all('.lessonbar .arrows button');
+  const expected=view==='reading'?'pin,priorReading,nextReading':'pin,prev,next';
+  ok(buttons.map(b=>b.dataset.act).join()===expected&&buttons.every(b=>b.offsetWidth>0),'закладка и стрелки');
+  ok(!document.querySelector('[data-act="focus"],[data-act="exitFocus"]'),'кнопки режима фокуса');
+  ok(el('.share').offsetWidth>0,'отправка на проверку');
  }
  function checkNextButton(){
   const topic=now(),nextTopic=course[course.indexOf(topic)+1];
@@ -571,14 +581,14 @@ function run(cases){
     try{
      clean();testMenu(t);clean();goTheory(t);
      const fits=()=>ok(document.documentElement.scrollWidth<=innerWidth+1,'ширина '+document.documentElement.scrollWidth+' в '+view);
-     fits();checkDiagram(t,fits);checkLesson(t,fits);apply('example',i,t);apply('details',i,t);apply('warm',i,t);fits();apply('reveal',i,t);fits();
+     fits();checkToolbar();checkDiagram(t,fits);checkLesson(t,fits);apply('example',i,t);apply('details',i,t);apply('warm',i,t);fits();apply('reveal',i,t);fits();
      for(let v=0;v<3;v++){
       if(innerWidth<=940)act('menu');
       const toggle=el('.task-toggle[data-id="'+t.id+'"]');
       if(toggle.getAttribute('aria-expanded')!=='true')toggle.click();
       const entry=el('#tasks-'+t.id+' [data-id="'+t.id+'"][data-v="'+v+'"]');
       ok(entry.offsetWidth>0&&el('#side').scrollWidth<=el('#side').clientWidth+1,'видимость варианта');
-      entry.click();ok(view==='learn'&&vr()===v&&activeTask()===t,'вариант из программы');fits();checkFacts(variant());
+      entry.click();ok(view==='learn'&&vr()===v&&activeTask()===t,'вариант из программы');fits();checkToolbar();checkFacts(variant());
       variant().fields.forEach((f,j)=>fill('[data-input="'+j+'"]',f.value.toFixed(f.digits).replace('.',',')));
       click('#answerForm .primary');ok($('#response .feedback:not(.fail)'),'проверка варианта '+v);fits();
       act('theory');ok(!el('#explain').hidden&&$('#explain .formula'),'формулы задачи');checkInterpretation(el('#explain .formula[open]'),interpretation.metrics[t.refs[0]]);fits();

@@ -69,7 +69,6 @@ const icons={
  "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
  "download": "<path d=\"M12 15V3\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><path d=\"m7 10 5 5 5-5\" />",
  "pin": "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\" />",
- "focus": "<path d=\"M15 3h6v6\" /><path d=\"m21 3-7 7\" /><path d=\"m3 21 7-7\" /><path d=\"M9 21H3v-6\" />",
  "exit": "<path d=\"m14 10 7-7\" /><path d=\"M20 10h-6V4\" /><path d=\"m3 21 7-7\" /><path d=\"M4 14h6v6\" />",
  "search": "<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />",
  "fx": "<path d=\"M3 19c4 3 6-1 7-7l1-5c1-5 3-5 6-4M5 10h10m0 3 6 7m0-7-6 7\"/>",
@@ -114,15 +113,10 @@ function toolbar(reading){
  return `<div class="between lessonbar">
  <div class="trail"><span>${units[t.u]}</span>${ic('right')}Тема ${arr.indexOf(t)+1} из ${arr.length}</div>
  <div class="arrows row">
- <button class="focusBtn" data-act="focus" title="Скрыть программу">${ic('focus')}Фокус</button>
  <button class="mini" data-act="pin" aria-pressed="${pinned}" title="${pinned?'Удалить закладку':'Добавить закладку'}" aria-label="Закладка">${ic('pin')}</button>
  <button class="mini" data-act="${reading?'priorReading':'prev'}" aria-label="${reading?'Предыдущая тема':'Предыдущая задача'}" ${step===0?'disabled':''}>${ic('left')}</button>
  <button class="mini" data-act="${reading?'nextReading':'next'}" aria-label="${reading?'Следующая тема':nextTaskLabel()}" ${step===(reading?course:practiceSteps).length-1?'disabled':''}>${ic('right')}</button>
  </div></div>`;
-}
-function toggleFocus(enable){
- document.body.classList.toggle('focused',enable);
-
 }
 function menu(open){
  document.body.classList.toggle('menu',open);
@@ -146,7 +140,6 @@ function switchView(next,errors=false){
  if(view==='exam'||next==='exam'){
   const hash=next==='exam'?'#test':'';
   if(location.hash!==hash)history.replaceState(null,'',location.pathname+location.search+hash);
-  toggleFocus(false);
  }
  view=next;logFilter=errors?'errors':'all';
  if(view==='reading'||view==='learn'){expanded=now().u;lastStudy=view;if(view==='learn')expandedTopic=now().id;save()}
@@ -517,8 +510,6 @@ document.addEventListener('click',async e=>{
  case 'sheetDownload':downloadSheet();break;
  case 'back':switchView(lastStudy);break;
  case 'jump':toSection(document.getElementById(id));break;
- case 'focus':toggleFocus(true);$('[data-act="exitFocus"]').focus({preventScroll:true});break;
- case 'exitFocus':toggleFocus(false);showInMenu($('#side .sel')?.closest('.topic-group'));$('[data-act="focus"]')?.focus({preventScroll:true});break;
  case 'pin':{
   const k=now().id;
   if(pins.has(k))pins.delete(k);else pins.add(k);
@@ -577,7 +568,6 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
   if(document.body.classList.contains('menu')){menu(false);$('[data-act="menu"]').focus()}
   else if(view==='form'){e.preventDefault();switchView(lastStudy)}
-  else if(document.body.classList.contains('focused'))$('[data-act="exitFocus"]').click();
  }else if(e.key==='/'&&!e.target.matches('input,textarea,[contenteditable]')){
   e.preventDefault();if(view!=='form')switchView('form');
   $('#search').focus();$('#search').select();
