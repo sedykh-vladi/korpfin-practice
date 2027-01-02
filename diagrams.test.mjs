@@ -38,11 +38,11 @@ export function testDiagrams(course,formulas,offline,live){
  assert.equal(turnover(15,40,15).ccc,40);
  assert.equal(turnover(15,40,15).change,10);
  assert.equal(turnover(25,40,15).change,20);
- for(const [id,value] of [['F2','30 млн'],['F5','16%'],['F6','12%'],['F7','105 млн'],['T7','8%'],['I4','0 млн'],['I6','1,25'],['I9','1,2'],['C1','15,8%'],['C5','0,8'],['C7','12,2%']]){
+ for(const [id,value] of [['F2','30 млн'],['F5','16%'],['F6','12%'],['F7','105 млн'],['T7','8%'],['T10','982,14'],['T11','+1 п. п.'],['I10','25 млн'],['C8','11,2%'],['C9','14%'],['I4','0 млн'],['I6','1,25'],['I9','1,2'],['C1','15,8%'],['C5','0,8'],['C7','12,2%']]){
   assert(examples[id].draw(...defaults(id)).effect.includes(value),id);
  }
  for(const [price,value] of [[60,'−30'],[90,'0'],[120,'30']]){
   assert(examples.T9.draw(price).effect.includes('= '+value+' ₽.'));
  }
- console.log('Verified 26 diagrams, '+total+' slider positions and 100 turnover combinations');
+ console.log('Verified 31 diagrams, '+total+' slider positions and 100 turnover combinations');
 }

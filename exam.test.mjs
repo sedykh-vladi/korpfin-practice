@@ -5,8 +5,8 @@ export function testExam(course,units){
  const js=['common.js','practice.js','exam.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
  const {makeExam,examItems,restoreExam,examCorrect,examFinished}=new Function('course','units',js+'\nreturn {makeExam,examItems,restoreExam,examCorrect,examFinished}')(course,units);
  const bank=[...examItems.values()];
- assert.equal(bank.filter(r=>r.kind==='math').length,91);
- assert.equal(bank.filter(r=>r.kind==='theory').length,19);
+ assert.equal(bank.filter(r=>r.kind==='math').length,118);
+ assert.equal(bank.filter(r=>r.kind==='theory').length,33);
  for(const {a,key} of bank){
   assert(a.q&&a.solution.length,key);
   const values=a.fields.map(f=>f.options?f.value:f.value.toFixed(f.digits));

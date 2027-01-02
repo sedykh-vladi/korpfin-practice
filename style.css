@@ -451,3 +451,27 @@ main:focus,.reading:focus,.reading .fhead:focus{outline:none}
 @media(max-width:940px){.exam-numbers{grid-template-columns:repeat(10,minmax(0,1fr))}}
 @media(max-width:760px){.testing{--top:60px}.testing .top{padding-bottom:0}.testing .exitExam{padding-inline:10px}.testing .brand{padding-left:0}.exam-start ul{grid-template-columns:1fr;padding:16px}.exam-stat{grid-template-columns:1fr auto;gap:6px 12px}.exam-stat progress{grid-column:1/-1;grid-row:2}.exam-numbers{gap:4px;margin:12px 0 16px}.exam-numbers button{font-size:.83rem;height:34px}}
 @media(max-width:390px){#tabs button{font-size:clamp(.72rem,3.35vw,.8rem)}.exam-numbers{gap:3px}.exam-top .sm{font-size:.8rem}}
+
+/* December papers share the same drafts and results as their topic rows. */
+.bank-link{display:flex;width:100%;margin-top:15px;justify-content:flex-start;background:var(--lav);color:var(--blue);font-size:.89rem;border-radius:10px;padding:12px}
+.bank-link .right{margin-left:auto}
+.bank-link[aria-pressed=true]{color:white;background:var(--blue)}
+.bank-back{margin-top:12px}
+.paper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.paper-intro{margin-bottom:10px;line-height:1.55}
+.paper-grid .paper{margin:0;padding:16px}
+.paper .between{padding:4px 4px 16px}
+.paper button{display:grid;grid-template-columns:29px 1fr 16px;width:100%;text-align:left;padding:12px 3px;border-top:1px solid var(--line);font-size:.93rem;line-height:1.4;overflow-wrap:anywhere;align-items:center}
+.paper button:hover{background:var(--lav);color:var(--blue)}
+.paper button .ic{width:16px}
+.paper .check{color:var(--green)}
+.paper-n{display:grid;place-items:center;min-height:29px;background:var(--paper);border-radius:8px;font-variant-numeric:tabular-nums}
+.paper small{display:block;color:var(--muted);font-size:.8rem;margin-top:3px;font-weight:450}
+.paper-prompt{line-height:1.65;overflow-wrap:anywhere}
+.essay{width:100%;display:grid;gap:15px}
+.essay textarea,.exam-work textarea{width:100%;min-height:140px;font-size:1rem;resize:vertical;line-height:1.55}
+.essay .sample{margin:0;scroll-margin-top:calc(var(--top) + 10px)}
+.exam-work{margin-block:14px}
+.essay .choices label{font-size:.97rem}
+@media(max-width:1130px){.paper-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.testing .answers,.practice-content .answers{max-width:100%}.exam-line,.sample,.paper-prompt{overflow-wrap:anywhere}.essay+.actions{flex-wrap:wrap}.paper-grid .paper{padding:12px}}

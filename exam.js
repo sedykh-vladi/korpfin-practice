@@ -85,6 +85,8 @@ function restoreExam(state){
  const keys=new Set();
  for(const row of state.rows){
   const item=examItems.get(row?.key);
+  if(row?.note!=null&&(typeof row.note!=='string'||row.note.length>1600))return null;
+  if(item?.a.essay&&(row.sent||row.comparing)&&!row.note?.trim())return null;
   if(!item||keys.has(row.key)||typeof row.sent!=='boolean'||!Array.isArray(row.values)||row.values.length!==item.a.fields.length||
      row.values.some(v=>typeof v!=='string'||v.length>40)||row.sent&&grade(item.task,item.v,row.values).includes(null))return null;
   keys.add(row.key);
@@ -101,9 +103,9 @@ function examJournal(){
 function appendExamReport(lines){
  lines.push('','Тест по всему курсу. Верно '+exam.rows.filter(examCorrect).length+' из 20.');
  exam.rows.forEach((row,i)=>{
-  if(examCorrect(row))return;
+  if(examCorrect(row)&&!examItems.get(row.key).a.essay)return;
   const {task,v}=examItems.get(row.key);
-  lines.push('',(i+1)+'. '+exerciseText(task,v),'Мой ответ — '+output(task,v,row.values),'Ответ для сверки — '+output(task,v,[],true));
+  lines.push('',(i+1)+'. '+exerciseText(task,v),'Мой ответ — '+output(task,v,row.values)+(row.note?' · '+row.note:''),'Ответ для сверки — '+output(task,v,[],true));
  });
 }
 function startExam(){
@@ -125,7 +127,8 @@ function nextExam(){
 function handleExamInput(el){
  const row=exam?.rows[exam.index];
  if(!row||row.sent)return;
- if(el.dataset.choice!==undefined){
+ if(el.id==='essayText'||el.id==='examWork')row.note=el.value;
+ else if(el.dataset.choice!==undefined){
   const i=el.dataset.choice;
   row.values[i]=all('[data-choice="'+i+'"]:checked').map(node=>node.value).join('');
  }else if(el.dataset.input!==undefined)row.values[el.dataset.input]=el.value;
@@ -137,6 +140,7 @@ function submitExam(event){
  const row=exam.rows[exam.index];
  if(!row||row.sent)return;
  const {task,v,a}=examItems.get(row.key);
+ if(gradeEssay(a,row))return;
  const invalid=grade(task,v,row.values).indexOf(null);
  if(invalid>=0){
   const choice=a.fields[invalid].options;
@@ -156,6 +160,7 @@ function examNumbers(){
 function examReview(row,item){
  const {a,task,v,kind}=item,flags=grade(task,v,row.values),right=flags.every(Boolean);
  const lines=a.fields.map((f,i)=>{
+  if(f.rubric)return '<div class="exam-line"><b>'+essayScore(row.values)+'</b><p>Твой ответ — '+esc(row.note)+'</p><p>Пример и критерии тренажёра</p><ul>'+f.options.map((s,k)=>'<li>'+(row.values[i].includes('ABCD'[k])?'Отмечено':'Пропущено')+' · '+esc(s)+'</li>').join('')+'</ul></div>';
   const answer=values=>f.options?f.options.map((s,k)=>values.includes('ABCD'[k])?'ABCD'[k]+'. '+s:'').filter(Boolean).join(' / '):values+(f.unit&&!values.includes('%')?' '+f.unit:'');
   const correct=f.options?answer(f.value):display(f);
   return `<div class="exam-line"><b>${esc(f.name)} · ${flags[i]?'Верно':'Ошибка'}</b>
@@ -164,8 +169,8 @@ function examReview(row,item){
  }).join('');
  const details=`<ol>${a.solution.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${a.details?'<p class="sm">'+esc(a.details.source+'. '+a.details.change)+'</p>':''}`;
  return `<div id="examFeedback" tabindex="-1" class="feedback ${right?'':'fail'}">
- <h3>${ic(right?'check':'edit')}${right?'Верно!':flags.length>1?'Верно '+flags.filter(Boolean).length+' из '+flags.length+' полей':'Неверно'}</h3>
- ${lines}</div>
+ <h3>${ic(right?'check':'edit')}${a.essay?'Самопроверка':right?'Верно!':flags.length>1?'Верно '+flags.filter(Boolean).length+' из '+flags.length+' полей':'Неверно'}</h3>
+ ${lines}${row.note&&!a.essay?'<p>Ход решения — '+esc(row.note)+'</p>':''}</div>
  ${right?`<details class="solution"><summary>Показать решение ${ic('down')}</summary>${details}</details>`:
  `<div class="solution"><h3>${kind==='theory'?'Почему так':'Решение по шагам'}</h3>${details}</div>`}
  <div class="bottom"><button class="primary" data-act="examNext">${examFinished(exam)?'К итогам теста':'Следующее задание'}${ic('right')}</button></div>`;
@@ -193,7 +198,7 @@ function renderExam(){
   <section class="box exam-start"><h2>15 задач и 5 вопросов</h2>
   <p>В каждой попытке задания из всех четырёх разделов идут в случайном порядке. К любому номеру можно вернуться.</p>
   <ul>${units.map((name,i)=>`<li>${ic(['bank','clock','trend','pie'][i])}${esc(name)}</li>`).join('')}</ul>
-  <p>Решай без подсказок. За каждый полностью верный ответ получишь один балл. Изменить отправленный ответ нельзя. При ошибке сразу увидишь решение.</p>
+  <p>Решай без подсказок. За каждый полностью верный ответ получишь один балл. Для развёрнутого ответа сверишь текст с образцом и отметишь четыре критерия. Изменить отправленный ответ нельзя. При ошибке сразу увидишь решение.</p>
   <button class="primary" data-act="startExam">Начать тест ${ic('right')}</button>
   <p class="sm">${stored?'Черновики и ответы сохраняются в этом браузере отдельно от практики.':'Сохранение в этом браузере недоступно.'}</p></section>`;
   return;
@@ -206,9 +211,10 @@ function renderExam(){
  <section class="box" id="exercise"><h2>${numeric?'Задача':'Вопрос по теории'}</h2>${exercisePrompt(a)}
  ${row.sent?examReview(row,item):`
  ${numeric?gridPanel(row):''}
+ ${numeric&&a.original?'<details class="work exam-work" '+(row.note?'open':'')+'><summary>Ход решения '+ic('down')+'</summary><textarea id="examWork" aria-label="Ход решения" rows="4" maxlength="1600">'+esc(row.note)+'</textarea></details>':''}
  <form id="answerForm" novalidate><div class="answers ${numeric&&a.fields.length===1?'single':''}">
  ${exerciseFields(a,row)}
- <div class="actions"><button type="submit" class="primary">Отправить ответ</button></div></div>${exerciseNotice(a)}</form>`}</section>`;
+ <div class="actions"><button type="submit" class="primary">${a.essay?(row.comparing?'Сохранить самооценку':'Сверить ответ'):'Отправить ответ'}</button></div></div>${exerciseNotice(a)}</form>`}</section>`;
  if(!row.sent){
   if(numeric)mountGrid(row,a,false,true);
   $('#answerForm').onsubmit=submitExam;

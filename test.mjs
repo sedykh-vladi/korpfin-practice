@@ -21,8 +21,8 @@ assert(!html.includes('__SCOPE__'));
 assert(!html.includes('<script src='));
 await (await import('./worksheet.test.mjs')).testGrid(course);
 const catalog=JSON.parse(fs.readFileSync('formulas.json','utf8'));
-assert.equal(catalog.filter(x=>x.chosen).length,97);assert.equal(course.length,26);
-assert.equal(new Set(course.map(t=>t.id)).size,26);
+assert.equal(catalog.filter(x=>x.chosen).length,97);assert.equal(course.length,31);
+assert.equal(new Set(course.map(t=>t.id)).size,31);
 const {parse,grade}=new Function(fs.readFileSync('common.js','utf8')+'\nreturn {parse,grade}')();
 (await import('./exam.test.mjs')).testExam(course,units);
 const ask=(x,user='test')=>worker.fetch(new Request('https://unit.test/api/journal',{method:x?'POST':'GET',body:x?JSON.stringify(x):undefined,headers:{...(user?{'oai-authenticated-user-id':user}:{}),'content-type':'application/json','X-Study':'korpfin'}}),env);
@@ -69,7 +69,7 @@ for(const [entry,number] of [
 ]){
  assert(entry.conclusion.includes(Number(number.toFixed(2)).toLocaleString('ru-RU')));
 }
-console.log('Verified interpretations for 26 lessons and 110 formulas in both builds');
+console.log('Verified interpretations for 31 lessons and 110 formulas in both builds');
 assert(live.includes('data-act="sheetDownload"')&&live.includes('function createSheetPDF('));
 assert(!live.includes('data:application/pdf;base64,'));
 const sheetPath='/selected-a4.pdf',pdf=await getPage(sheetPath);
@@ -113,10 +113,29 @@ const expectedExtras={
  21:['-10','B'],22:['90,19','112,24','B'],23:['121,89','143,94','B']
 };
 const extra=course.flatMap(t=>t.extras);
-assert.deepEqual(extra.map(t=>t.number).sort((a,b)=>a-b),Object.keys(expectedExtras).map(Number));
-assert.equal(new Set(course.flatMap(t=>[t.id,t.mini.id,...t.extras.map(x=>x.id)])).size,72);
+const paperKey=[
+ [['F2','AC'],['T11','AC'],['F4','BD'],['T10','B'],['C9','AC'],['C2','AD'],['C8','500000','15'],['F6','15'],['I6','10','50','1,25'],['I10','40','30'],['I7','4878318,58'],['C2','18','10'],['C9','ABCD']],
+ [['F4','AC'],['F2','AD'],['C2','BC'],['C9','BD'],['T10','B'],['T11','BC'],['I7','10,69'],['C2','17','14'],['F6','15'],['C8','250000','15'],['I6','6','40','1,12'],['I10','60','20'],['T11','ABCD']]
+];
+const original=JSON.parse(fs.readFileSync('december.json','utf8'));
+assert.equal(original.length,26);
+for(const [f,keys] of paperKey.entries()){
+ const tasks=extra.filter(t=>t.paper?.form===f+1).sort((a,b)=>a.number-b.number);
+ assert.equal(tasks.length,13);
+ for(const [j,t] of tasks.entries()){
+  const source=original[f*13+j],a=t.variants[0];
+  assert.deepEqual(t.paper,{form:f+1,n:j+1,weight:j<6?1:j<12?2:4});
+  assert.equal(t.lessonId,keys[j][0]);assert.equal(a.q,source.prompt);
+  assert.equal(a.essay,j===12);
+  if(j<6)assert.deepEqual(a.fields[0].options,source.options);
+  if(a.essay)assert.deepEqual(grade(t,0,['-']),[false]);
+  if(j>=6&&j<12)assert(a.givens.length>=3&&!a.fields.some(f=>f.options));
+ }
+}
+assert.deepEqual(extra.filter(t=>!t.paper).map(t=>t.number).sort((a,b)=>a-b),Object.keys(expectedExtras).map(Number));
+assert.equal(new Set(course.flatMap(t=>[t.id,t.mini.id,...t.extras.map(x=>x.id)])).size,108);
 for(const t of extra){
- const [a]=t.variants,values=expectedExtras[t.number];
+ const [a]=t.variants,values=t.paper?paperKey[t.paper.form-1][t.number-1].slice(1):expectedExtras[t.number];
  assert.equal(t.variants.length,1);
  assert(course.find(lesson=>lesson.id===t.lessonId)?.extras.includes(t));
  assert.equal(a.fields.length,values.length);
@@ -138,12 +157,13 @@ for(const t of extra){
  assert.equal((await ask(e)).status,200);
  count++;nfields+=a.fields.length;
 }
-console.log('Verified 20 additional exercises, expected answers, wrong choices and journal');
+console.log('Verified 20 seminar and 26 December exercises, expected answers, wrong choices and journal');
 assert.equal((await ask(null,null)).status,401);
 assert.equal((await ask({id:'invalid'})).status,400);
 assert.deepEqual(await(await ask(null,'second')).json(),[]);
 assert.equal((await(await ask()).json()).length,count);
-assert.equal(db.prepare("select count(*) as n from journal where result='Верно'").get().n,count);
+assert.equal(db.prepare("select count(*) as n from journal where result='Верно'").get().n,count-2);
+assert.equal(db.prepare("select count(*) as n from journal where result='Самооценка · 4 из 4'").get().n,2);
 const f={unit:'%'};
 assert.equal(parse('−4,52 %',f),-4.52);assert.equal(parse('1 515.5',f),1515.5);
 for(const s of ['','','NaN','40!','5.2.1','--','3,','1 4'])if(s!=='3,')assert.equal(parse(s,f),null);

@@ -5,7 +5,7 @@ function gridPanel(d){
 }
 function mountGrid(d,task,mini=false,examMode=false){
  const panel=$('#gridPanel'),body=$('#gridBody');
- const make=()=>({...gridSeed(mini?[]:task.data),layout:2});
+ const make=()=>({...gridSeed(mini?[]:task.givens||task.data),layout:2});
  // Never move old cells under a saved formula. Keep a separate sheet for the old layout.
  if(!mini&&d.grid&&!d.grid.layout){
   d.previousGrid=d.grid;

@@ -8,7 +8,7 @@ const readings='const interpretation='+read('interpretation.json').replaceAll('<
 const printData='const sheetData='+read('assets/sheet-data.json').replaceAll('<','\\u003c')+',sheetFont='+read('assets/sheet-font.json').replaceAll('<','\\u003c')+';\n';
 const sheet=fs.readFileSync('assets/selected-a4.pdf').toString('base64');
 let page=inject(read('template.html'),'CSS',read('style.css'));
-page=inject(page,'APP',data+readings+printData+read('sheet-pdf.js')+'\n'+read('sheet-ui.js')+'\n'+read('calculator.js')+'\n'+read('worksheet.js')+'\n'+read('diagrams.js')+'\n'+read('theory-ui.js')+'\n'+read('practice.js')+'\n'+read('exam.js')+'\n'+read('app.js'));
+page=inject(page,'APP',data+readings+printData+read('sheet-pdf.js')+'\n'+read('sheet-ui.js')+'\n'+read('calculator.js')+'\n'+read('worksheet.js')+'\n'+read('diagrams.js')+'\n'+read('theory-ui.js')+'\n'+read('practice.js')+'\n'+read('bank-ui.js')+'\n'+read('exam.js')+'\n'+read('app.js'));
 new Function(page.split('<script>')[1].split('</script>')[0]);
 fs.mkdirSync('dist/server',{recursive:true});
 fs.writeFileSync('dist/server/index.js',base+'\nconst page='+JSON.stringify(page)+';\nconst sheet='+JSON.stringify(sheet)+';\n'+read('server.js'));
